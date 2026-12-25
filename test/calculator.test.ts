@@ -209,7 +209,7 @@ describe('keys', () => {
   });
   it('neon counts for the whole chain, steel while you leave it alone', () => {
     const b = new Bench({ pad: '1n283s' });
-    expect(b.type('12×8=-3=').map((o) => o!.mult)).toEqual([3 + 4 + 3, 4 + 4]);
+    expect(b.type('12×8=-3=').map((o) => o!.mult)).toEqual([3 + 5 + 5, 4 + 5]);
   });
   it('glass multiplies', () => {
     expect(new Bench({ pad: '1l28' }).one('12×8=').mult).toBe(4.5);

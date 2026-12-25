@@ -24,25 +24,25 @@ describe('stickers', () => {
     ['banana', '40+1=', (m) => m + 4],
     ['times', '12×8=', (m) => m + 5],
     ['times', '12+8=', (m) => m],
-    ['plus', '12+8=', (m) => m + 6],
-    ['minus', '12-8=', (m) => m + 6],
+    ['plus', '12+8=', (m) => m + 9],
+    ['minus', '12-8=', (m) => m + 9],
     ['work', '12×8=', (m) => m + 3],
     ['five', '12+3=', (m) => m + 7],
     ['nine', '12+6=', (m) => m + 9],
     ['dozen', '12×8=', (m) => m + 12],
-    ['ribbon', '12×8=', (m) => m * 2],
+    ['ribbon', '12×8=', (m) => m * 3],
     ['corner', '70×8=', (m) => m + 6], // 7 and 0
     ['smile', '12×8=', (m) => m + 2],
     ['fragile', '12×8=', (m) => m * 3],
     ['rib', '90+7=', (m) => m * 2],
-    ['there', '9×=', (m) => m * 2],
-    ['ice', '9×==', (m) => m * 2.5],
-    ['racecar', '37×3=', (m) => m * 2.5, '373'],
-    ['ladder', '99×5-39=', (m) => m * 4, '99539'], // 456
-    ['round', '50×40=', (m) => m * 1.5, '5400'],
-    ['pins', '50+5=', (m) => m * 2.5, '505'],
-    ['snail', '5+8=', (m) => m * 3],
-    ['bee', '35×21-2=', (m) => m * 5, '35212'], // 733 is EEL
+    ['there', '9×=', (m) => m * 2.5],
+    ['ice', '9×==', (m) => m * 4],
+    ['racecar', '37×3=', (m) => m * 3, '373'],
+    ['ladder', '99×5-39=', (m) => m * 6, '99539'], // 456
+    ['round', '50×40=', (m) => m * 2, '5400'],
+    ['pins', '50+5=', (m) => m * 3, '505'],
+    ['snail', '5+8=', (m) => m * 4],
+    ['bee', '35×21-2=', (m) => m * 4, '35212'], // 733 is EEL
     ['autograph', '80+20=', (m) => m * 4, '8020'],
     ['variety', '37×3=', (m) => m + 6, '373'],
     ['major', '37×3=', (m) => m * 2, '373'],
@@ -51,7 +51,7 @@ describe('stickers', () => {
     ['less', '9×=', (m) => m * 2.5],
     ['less', '12×8=', (m) => m],
     ['masher', '15×2==', (m) => m + 5],
-    ['gap', '12×8=', (m) => m + 8],
+    ['gap', '12×8=', (m) => m + 6],
     ['offby', '12×8=', (m) => m + 4], // 97 is prime
     ['extra', '12×8=', (m) => m + 3],
     ['growth', '12×8=', (m) => m + 2],
@@ -65,17 +65,17 @@ describe('stickers', () => {
     });
   }
   it('count from left to right', () => {
-    expect(mult(['star', 'ribbon'], '12×8=')).toBe((3 + 4) * 2);
-    expect(mult(['ribbon', 'star'], '12×8=')).toBe(3 * 2 + 4);
+    expect(mult(['star', 'ribbon'], '12×8=')).toBe((3 + 4) * 3);
+    expect(mult(['ribbon', 'star'], '12×8=')).toBe(3 * 3 + 4);
   });
   it('Carbon Copy does what its neighbour does', () => {
     expect(mult(['carbon', 'star'], '12×8=')).toBe(3 + 8);
     expect(mult(['star', 'carbon'], '12×8=')).toBe(3 + 4);
     expect(mult(['carbon', 'carbon', 'star'], '12×8=')).toBe(3 + 12);
   });
-  it('Fragile falls off after 12 hits', () => {
+  it('Fragile falls off after 9 hits', () => {
     const b = new Bench({ pad: all, stickers: ['fragile'] });
-    for (let i = 0; i < 4; i++) { b.light(); b.run.battery = 100; b.type('12==='); }
+    for (let i = 0; i < 3; i++) { b.light(); b.run.battery = 100; b.type('12==='); }
     expect(b.run.stickers).toEqual([]);
     expect(b.got('peel').map((e) => e.id)).toEqual(['fragile']);
   });
@@ -93,7 +93,7 @@ describe('stickers', () => {
     const b = new Bench({ pad: all, stickers: ['pipe'] });
     const o = b.one('97×53='); // 5141
     expect(o.value).toBe(141);
-    expect(o.mult).toBe(4 + 8 + 5);
+    expect(o.mult).toBe(4 + 4 + 5);
     expect(new Bench({ pad: all, chapter: 6, stickers: ['pipe'], ops: ['pow'] }).values('97^86=')).toEqual([Number(97n ** 86n % 10n ** 8n)]);
   });
   it('Memory Foam keeps the chain', () => {

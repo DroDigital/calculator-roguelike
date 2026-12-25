@@ -54,7 +54,7 @@ export class Bench {
   got<T extends Ev['t']>(t: T) { return this.ev.filter((e): e is Extract<Ev, { t: T }> => e.t === t); }
 }
 
-const START: Record<string, number> = { fragile: 12, extra: 3, growth: 2, attend: 1 };
+const START: Record<string, number> = { fragile: 9, extra: 3, growth: 2, attend: 1 };
 /** One character per operator, for tests. */
 const SYM: Record<OpId, string> = {
   add: '+', sub: '-', mul: '×', div: '÷', pct: '%', tens: 'N', glue: '&', sq: 'S', sum: 'Σ', next: 'P', fibo: 'F', flip: 'M', fact: '!', ran: 'R', pow: '^', ditto: 'D',

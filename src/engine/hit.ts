@@ -139,10 +139,10 @@ export function resolve(
   // 4. the multiplier: digits, keys, operator, patterns, then stickers from left to right
   h.plus(h.digits);
   for (const slot of h.keys) {
-    if (run.pad[slot]?.f === 'neon') { h.by = { t: 'key', slot }; h.plus(4); }
+    if (run.pad[slot]?.f === 'neon') { h.by = { t: 'key', slot }; h.plus(5); }
   }
   for (const slot of p.lit) {
-    if (run.pad[slot]?.f === 'steel') { h.by = { t: 'key', slot }; h.plus(3); }
+    if (run.pad[slot]?.f === 'steel') { h.by = { t: 'key', slot }; h.plus(5); }
   }
   if (op) {
     h.by = { t: 'op', slot: p.op };

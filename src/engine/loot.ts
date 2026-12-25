@@ -15,19 +15,28 @@ export const PAD_SLOTS = 12;
 
 // ───────────────────────── how big, and how hard it bites
 
-/** A normal number in the first fight of each chapter. Tuned with tools/sim.ts. */
-const SIZE = [4200, 52_000, 700_000, 9.5e6, 1.3e8, 1.8e9];
-const BITE = [7, 9, 11, 13, 15, 17];
-const STEP = [1, 1.2, 1.4, 1, 1];
-const TIER = { normal: 1, elite: 1.9, boss: 2.8 } as const;
+/**
+ * How big an ordinary number is at each step of each chapter (the store step has none; the last is the chapter test).
+ * Fitted to what a turn is worth to a middling player at that point: see `npm run sim -- power=1`.
+ */
+const SIZE = [
+  [4000, 12_000, 18_000, 0, 70_000],
+  [300_000, 420_000, 540_000, 0, 1.9e6],
+  [5e6, 6.5e6, 8e6, 0, 2.8e7],
+  [9e7, 1.15e8, 1.4e8, 0, 4.4e8],
+  [1.35e9, 1.6e9, 1.9e9, 0, 4.4e9],
+  [2.7e10, 3.3e10, 4e10, 0, 1.1e11],
+];
+const BITE = [8, 10, 12, 14, 16, 18];
+const TIER = { normal: 1, elite: 1.6, boss: 1 } as const;
 /** Past the end of the book everything keeps growing. */
 const ENDLESS = 30;
 
 export function sizeOf(run: Run, def: EnemyDef, tier: keyof typeof TIER, step: number): number {
   const c = run.chapter;
-  const base = SIZE[Math.min(c, 6) - 1]! * ENDLESS ** Math.max(0, c - 6);
+  const base = SIZE[Math.min(c, 6) - 1]![step]! * ENDLESS ** Math.max(0, c - 6);
   const grade = (run.grade >= 2 ? 1.15 : 1) * (run.grade >= 8 ? 1.2 : 1) * (tier === 'boss' && run.grade >= 5 ? 1.3 : 1);
-  return Math.round(base * STEP[step]! * TIER[tier] * def.hp * grade * (0.94 + rand(run, 'doors') * 0.12));
+  return Math.round(base * TIER[tier] * def.hp * grade * (0.94 + rand(run, 'doors') * 0.12));
 }
 
 export function biteOf(run: Run, def: EnemyDef, tier: keyof typeof TIER): number {

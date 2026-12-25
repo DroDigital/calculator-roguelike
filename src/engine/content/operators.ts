@@ -59,8 +59,8 @@ export const OPS: Record<OpId, OpDef> = {
     run: (a, b) => (b === 0 ? NaN : Math.trunc(a / b)),
   },
   pct: {
-    id: 'pct', sym: '%', name: 'Mark up', sub: '+b%', unary: false, rarity: 0, plus: 2,
-    text: 'Adds that many percent, rounding down. 200 % 50 is 300. The hit gets +2 mult.',
+    id: 'pct', sym: '%', name: 'Mark up', sub: '+b%', unary: false, rarity: 0, plus: 4,
+    text: 'Adds that many percent, rounding down. 200 % 50 is 300. The hit gets +4 mult.',
     run: (a, b) => Math.trunc((a * (100 + b)) / 100),
   },
   tens: {
@@ -92,8 +92,8 @@ export const OPS: Record<OpId, OpDef> = {
     run: (a) => nextPrime(a),
   },
   fibo: {
-    id: 'fibo', sym: 'F', name: 'Rabbits', sub: '5F8=13', unary: false, rarity: 1, plus: 4,
-    text: 'Adds, and each = after that adds the number before. 5 F 8 goes 13, 21, 34, 55. The hit gets +4 mult.',
+    id: 'fibo', sym: 'F', name: 'Rabbits', sub: '5F8=13', unary: false, rarity: 1, plus: 6,
+    text: 'Adds, and each = after that adds the number before. 5 F 8 goes 13, 21, 34, 55. The hit gets +6 mult.',
     run: (a, b) => a + b,
   },
   flip: {
@@ -147,10 +147,10 @@ export interface FinishDef { name: string; text: string; price: number }
 export const FINISH: Record<FinishId, FinishDef> = {
   plain: { name: 'Plain', text: 'Just a digit.', price: 2 },
   gold: { name: 'Gold', text: 'Pays 1¢ each time you use it.', price: 4 },
-  neon: { name: 'Neon', text: '+4 mult in any chain that uses it.', price: 4 },
+  neon: { name: 'Neon', text: '+5 mult in any chain that uses it.', price: 4 },
   glass: { name: 'Glass', text: '×1.5 mult in any chain that uses it. 1 in 6 chance to shatter.', price: 4 },
   rubber: { name: 'Rubber', text: 'Bounces back. You can press it twice a turn.', price: 4 },
-  steel: { name: 'Steel', text: '+3 mult to every hit while it is lit and you leave it alone.', price: 4 },
+  steel: { name: 'Steel', text: '+5 mult to every hit while it is lit and you leave it alone.', price: 4 },
   twin: { name: 'Twin', text: 'Types its digit twice.', price: 4 },
   blank: { name: 'Blank', text: 'Can be any digit you like.', price: 6 },
   solar: { name: 'Solar', text: 'Recharges 2 each time you use it.', price: 4 },

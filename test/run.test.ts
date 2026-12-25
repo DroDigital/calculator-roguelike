@@ -124,7 +124,7 @@ describe('a run', () => {
     const cents = b.run.cents;
     b.type('54×3=');
     expect(b.run.phase).toBe('reward');
-    expect(b.run.cents).toBe(cents + 4 + 3); // the fight, and 3 C left over
+    expect(b.run.cents).toBe(cents + 2 + 3); // the fight, and 3 C left over
     expect(b.run.reward!.picks.length).toBe(3);
     act(b.run, { t: 'take', i: 0 });
     expect(b.run.stickers.length).toBe(1);

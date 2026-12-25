@@ -57,8 +57,8 @@ export interface SolveOpts {
   beam: number;
   /** what a point of battery is worth, as a share of the number's full size */
   care?: number;
-  /** look at only this share of the sums, picked by `rand` */
-  sample?: number;
+  /** look at only this many sums at each step, picked by `rand` */
+  tries?: number;
   rand?: () => number;
   /** stop after this many calculations */
   depth?: number;
@@ -84,11 +84,23 @@ export function solve(run: Run, opts: SolveOpts): Line | null {
       if (n.eq <= 0) continue;
       const free = nums.filter((x) => !(x.mask & n.used));
       const consider = (a: Num | null, op: number | null, b: Num | null) => {
-        if (opts.sample !== undefined && opts.rand!() > opts.sample) return;
         const child = step(run, f, st, n, a, op, b, lit, out, care);
         if (child) next.push(child);
       };
       if (n.t.rep && n.t.acc !== null) consider(null, null, null);
+      if (opts.tries) {
+        // A person: a few sums that come to mind, about half of them carrying on from the answer.
+        const some = <T>(xs: readonly T[]): T | undefined => xs[Math.floor(opts.rand!() * xs.length)];
+        for (let i = 0; i < opts.tries; i++) {
+          const a = n.t.acc !== null && opts.rand!() < 0.5 ? null : some(free) ?? null;
+          if (!a && n.t.acc === null) break;
+          const o = opts.rand!() < 0.06 ? undefined : some(ops);
+          if (!o) { if (a) consider(a, null, null); continue; }
+          const b = o.unary || opts.rand!() < 0.06 ? null : some(free) ?? null;
+          if (!b || !a || !(a.mask & b.mask)) consider(a, o.i, b);
+        }
+        continue;
+      }
       if (n.t.acc !== null) {
         for (const o of ops) {
           consider(null, o.i, null);

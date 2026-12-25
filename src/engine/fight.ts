@@ -371,7 +371,7 @@ function lose(run: Run, ev: Ev[]): void {
   ev.push({ t: 'lose' });
 }
 
-const PURSE: Record<Fight['tier'], number> = { normal: 4, elite: 7, boss: 9 };
+const PURSE: Record<Fight['tier'], number> = { normal: 2, elite: 5, boss: 7 };
 
 function win(run: Run, exact: boolean, ev: Ev[]): void {
   const f = run.fight!;

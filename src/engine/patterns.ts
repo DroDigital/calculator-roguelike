@@ -23,18 +23,18 @@ export interface PatternDef {
 }
 
 export const PATTERN: Record<PatternId, PatternDef> = {
-  prime: { name: 'Prime', lcd: 'PRIME', base: 4, step: 3, card: 'Euclid', rule: 'Nothing divides it but 1 and itself.', examples: '7, 97, 991' },
-  square: { name: 'Square', lcd: 'SQ', base: 3, step: 3, card: 'Pythagoras', rule: 'Some number times itself.', examples: '81, 144, 961' },
-  cube: { name: 'Cube', lcd: 'CUBE', base: 4, step: 4, card: 'Fermat', rule: 'Some number times itself, times itself.', examples: '125, 729, 1331' },
-  mirror: { name: 'Mirror', lcd: 'MIRROR', base: 5, step: 4, card: 'Hannah', rule: 'Three digits or more, the same backwards.', examples: '121, 989, 4334' },
-  repeat: { name: 'Repeat', lcd: 'REPEAT', base: 7, step: 5, card: 'Echo', rule: 'Two digits or more, all the same.', examples: '77, 333, 9999' },
-  stairs: { name: 'Stairs', lcd: 'STAIRS', base: 9, step: 6, card: 'Escher', rule: 'Three digits or more, each one step up, or each one step down.', examples: '456, 987, 2345' },
-  round: { name: 'Round', lcd: 'ROUND', base: 3, step: 3, card: 'Brahmagupta', rule: 'Ends in 00.', examples: '300, 4500' },
-  pow2: { name: 'Power of two', lcd: '2ⁿ', base: 5, step: 4, card: 'Ada', rule: '2 doubled, and doubled, and doubled.', examples: '64, 512, 4096' },
-  triangle: { name: 'Triangle', lcd: 'TRI', base: 4, step: 4, card: 'Gauss', rule: '1 + 2 + 3 + 4 and so on.', examples: '55, 820, 5050' },
-  fib: { name: 'Fibonacci', lcd: 'FIB', base: 6, step: 5, card: 'Rabbits', rule: '1, 2, 3, 5, 8: each is the last two added up.', examples: '89, 610, 4181' },
-  word: { name: 'Word', lcd: 'WORD', base: 8, step: 6, card: 'Beghilos', rule: 'Turn the display upside down and read it.', examples: '7738, 35006' },
-  famous: { name: 'Famous', lcd: '★', base: 6, step: 5, card: 'Trivia', rule: 'A number people have heard of.', examples: '42, 404, 1729' },
+  prime: { name: 'Prime', lcd: 'PRIME', base: 4, step: 6, card: 'Euclid', rule: 'Nothing divides it but 1 and itself.', examples: '7, 97, 991' },
+  square: { name: 'Square', lcd: 'SQ', base: 3, step: 6, card: 'Pythagoras', rule: 'Some number times itself.', examples: '81, 144, 961' },
+  cube: { name: 'Cube', lcd: 'CUBE', base: 4, step: 8, card: 'Fermat', rule: 'Some number times itself, times itself.', examples: '125, 729, 1331' },
+  mirror: { name: 'Mirror', lcd: 'MIRROR', base: 5, step: 8, card: 'Hannah', rule: 'Three digits or more, the same backwards.', examples: '121, 989, 4334' },
+  repeat: { name: 'Repeat', lcd: 'REPEAT', base: 7, step: 10, card: 'Echo', rule: 'Two digits or more, all the same.', examples: '77, 333, 9999' },
+  stairs: { name: 'Stairs', lcd: 'STAIRS', base: 9, step: 12, card: 'Escher', rule: 'Three digits or more, each one step up, or each one step down.', examples: '456, 987, 2345' },
+  round: { name: 'Round', lcd: 'ROUND', base: 3, step: 6, card: 'Brahmagupta', rule: 'Ends in 00.', examples: '300, 4500' },
+  pow2: { name: 'Power of two', lcd: '2ⁿ', base: 5, step: 8, card: 'Ada', rule: '2 doubled, and doubled, and doubled.', examples: '64, 512, 4096' },
+  triangle: { name: 'Triangle', lcd: 'TRI', base: 4, step: 8, card: 'Gauss', rule: '1 + 2 + 3 + 4 and so on.', examples: '55, 820, 5050' },
+  fib: { name: 'Fibonacci', lcd: 'FIB', base: 6, step: 10, card: 'Rabbits', rule: '1, 2, 3, 5, 8: each is the last two added up.', examples: '89, 610, 4181' },
+  word: { name: 'Word', lcd: 'WORD', base: 8, step: 12, card: 'Beghilos', rule: 'Turn the display upside down and read it.', examples: '7738, 35006' },
+  famous: { name: 'Famous', lcd: '★', base: 6, step: 10, card: 'Trivia', rule: 'A number people have heard of.', examples: '42, 404, 1729' },
 };
 
 const TEST: Record<PatternId, (n: number, s: string) => boolean> = {
