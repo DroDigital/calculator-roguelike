@@ -179,7 +179,7 @@ function measure(look: Look, text: string): Shape {
   const hat = look.hat ? TALL[look.hat] ?? 34 : 4;
   return { k, b, top: k * (22 + hat), legs: legLength(look, k), side: look.arms === 'scales' || look.arms === 'shield' ? 54 * k : look.arms ? 38 * k : 10 };
 }
-const scaleFor = (s: Shape, w: number, h: number): number => Math.min((w - 10) / (s.b.width + 2 * s.side), (h - 8) / (s.top + 104 + s.legs));
+const scaleFor = (s: Shape, w: number, h: number): number => Math.min((w - 10) / (s.b.width + 2 * s.side), Math.max(0.36, (h - 8) / (s.top + 104 + s.legs)));
 
 export interface CreatureProps { id: string; n: number; max: number; w: number; h: number; mood?: Mood; worried?: boolean; rubbed?: boolean; still?: boolean; hidden?: boolean; mid?: boolean }
 
@@ -254,7 +254,7 @@ function Ring({ look, n, w, h, mood, worried, still }: { look: Look; n: number; 
             <ellipse class="void" rx="146" ry="118" fill="#17161a" />
             <ellipse rx="128" ry="100" fill="#050507" stroke="#fffdf8" stroke-width="36" />
             <ellipse class="march" rx="128" ry="100" fill="none" stroke="#17161a" stroke-width="3" stroke-dasharray="3 16" />
-            <text data-r={still ? undefined : 'foe-digit'} y="25" text-anchor="middle" font-family="Jost" font-weight="800" font-size={size} fill="#fffdf8">{mood === 'dead' ? '' : text}</text>
+            <text data-r={still ? undefined : 'foe-digit'} y="25" text-anchor="middle" font-family="Jost" font-weight="800" font-size={size} fill="#fffdf8">{mood === 'dead' || (still && !n) ? '' : text}</text>
             <g transform="translate(0 -96) scale(1.5)"><Face look={look} mood={mood} worried={worried} width={200} k={1} /></g>
           </g></g>
         </g>
@@ -289,12 +289,18 @@ export function One({ h, pose = 'stand', mood = 'idle' }: { h: number; pose?: 's
 
 /** 99, who runs the school store and is nearly a hundred. */
 export function Shopkeeper({ h, mood = 'idle' }: { h: number; mood?: Mood }) {
-  const look: Look = { font: 'alfa-slab-one', fill: '#ffb02e', ink: '#1d1b1a', eyes: 'glasses', brow: 'posh', tash: true, motion: 'bob' };
+  const look: Look = { font: 'alfa-slab-one', fill: '#ffb02e', ink: DARK, eyes: 'glasses', motion: 'bob', arms: 'wave' };
   const b = layout(look, '99');
+  const line = { stroke: DARK, 'stroke-width': 5, 'stroke-linejoin': 'round' as const };
   return (
-    <svg class={`shopkeeper is-${mood}`} height={h} width={h * 1.42} viewBox="-102 -38 204 144" aria-hidden="true">
-      <g class="motion m-bob"><Arms look={{ ...look, arms: 'hips' }} half={b.width / 2} k={0.9} /><Glyphs b={b} look={look} /><Face look={look} mood={mood} worried={false} width={b.width} k={1} />
-        <path d="M-38 60h76v50h-76z" fill="#2f9e5f" stroke="#1d1b1a" stroke-width="5" stroke-linejoin="round" /><path d="M-38 62l-34-30M38 62l34-30" stroke="#1d1b1a" stroke-width="5" /><path d="M-20 78h40v16h-40z" fill="#25814d" stroke="#1d1b1a" stroke-width="3" /></g>
+    <svg class={`shopkeeper is-${mood}`} height={h} width={h * 1.36} viewBox="-108 -52 212 156" aria-hidden="true">
+      <g class="motion m-bob">
+        <Arms look={look} half={b.width / 2} k={0.9} />
+        <Glyphs b={b} look={look} />
+        <path d="M-58 83H58l5 25H-63z" fill="#f4f1e8" {...line} /><path d="M-18 91h36v17h-36z" fill="#ddd6c2" {...line} stroke-width="3" /><path d="M4 95l9-23 7 3-9 22z" fill="#e8432e" {...line} stroke-width="3" />
+        <g transform="translate(0 -6) scale(.9)"><Face look={look} mood={mood} worried={false} width={b.width} k={1} /></g>
+        <path d="M-44-22q44-30 88 0l15 13q-59-21-118 0z" fill="#2f9e5f" {...line} />
+      </g>
     </svg>
   );
 }

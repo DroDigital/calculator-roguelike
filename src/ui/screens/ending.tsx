@@ -73,7 +73,7 @@ function Ten() {
   const [ref, { w, h }] = useSize<HTMLDivElement>();
   return (
     <header class="ten">
-      <div class="ten-art" ref={ref}>{w > 0 && <><One h={h * 0.98} pose="cheer" /><Creature id="nought" n={0} max={1} w={Math.min(w * 0.56, h * 1.1)} h={h} mood="smug" /></>}</div>
+      <div class="ten-art" ref={ref}>{w > 0 && <><One h={h * 0.98} pose="cheer" /><Creature id="nought" n={0} max={1} w={Math.min(w * 0.56, h * 1.1)} h={h} mood="smug" still /></>}</div>
       <h1>With a One and a Zero you can make any number there is.</h1>
     </header>
   );

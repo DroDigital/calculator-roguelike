@@ -14,7 +14,7 @@ import { glow } from './tips.ts';
 import { short } from './words.ts';
 
 /** There is room for the calculator beside the page, so it never has to tuck away. */
-const beside = matchMedia('(min-width: 860px), (min-width: 680px) and (max-height: 640px)');
+const beside = matchMedia('(min-width: 860px), (min-width: 680px) and (max-height: 640px), (min-width: 560px) and (max-height: 520px)');
 const wide = signal(beside.matches);
 beside.addEventListener('change', () => { wide.value = beside.matches; });
 

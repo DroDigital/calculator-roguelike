@@ -282,7 +282,8 @@ async function show(e: Ev, after: Run): Promise<void> {
       move('lcd', 'shake');
       quake(0.5);
       float(zero ? 'You can’t divide by zero' : 'Doesn’t fit', 'lcd', 'bad', -52, 1300);
-      if (r.phase === 'fight') await wait(620);
+      if (r.phase !== 'fight') setTimeout(() => sound.vanish(), 500 / settings.value.speed);
+      await wait(r.phase === 'fight' ? 620 : 2050);
       break;
     }
 

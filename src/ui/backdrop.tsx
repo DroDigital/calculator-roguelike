@@ -25,10 +25,10 @@ function Shapes({ c, p }: { c: number; p: Paper }) {
     case 1: return (
       <g>
         <Beads y={64} n={4} gap={92} fill={p.deep} p={p} />
-        <Beads y={138} n={7} gap={92} fill={p.a} p={p} />
-        <Beads y={212} n={2} gap={92} fill={p.deep} p={p} />
-        <Beads y={286} n={5} gap={92} fill={p.light} p={p} />
-        <Beads y={360} n={8} gap={92} fill={p.deep} p={p} />
+        <Beads y={138} n={7} gap={92} fill={p.deep} p={p} />
+        <Beads y={212} n={2} gap={92} fill={p.a} p={p} />
+        <Beads y={286} n={5} gap={92} fill={p.deep} p={p} />
+        <Beads y={360} n={8} gap={92} fill={p.light} p={p} />
         <Beads y={434} n={3} gap={92} fill={p.b} p={p} />
         <Beads y={508} n={6} gap={92} fill={p.deep} p={p} />
       </g>);

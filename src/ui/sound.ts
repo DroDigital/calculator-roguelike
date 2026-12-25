@@ -116,6 +116,8 @@ export const sound = {
   win() { [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => tone({ f: 392 * semi(n), d: 0.16, v: 0.18, at: i * 0.075 })); },
   perfect() { [0, 4, 7, 11, 12, 16, 19, 24].forEach((n, i) => { tone({ f: 523 * semi(n), d: 0.4, v: 0.13, type: 'sine', at: i * 0.05 }); tone({ f: 1046 * semi(n), d: 0.2, v: 0.04, at: i * 0.05 + 0.02 }); }); },
   lose() { [0, -1, -3, -6, -10, -15].forEach((n, i) => tone({ f: 330 * semi(n), to: 310 * semi(n - 0.5), d: 0.3, v: 0.22, type: 'sawtooth', lp: 900, at: i * 0.17 })); },
+  /** Something that should not have been divided. */
+  vanish() { noise({ d: 1.9, v: 0.2, kind: 'bandpass', f: 180, to: 6500, q: 1.1 }); for (let i = 0; i < 12; i++) tone({ f: 131 * semi(FIVE[i % 10]! + 12 * Math.floor(i / 5)), d: 1.6 - i * 0.09, v: 0.1, type: 'sine', at: i * 0.13, a: 0.05 }); },
   open() { noise({ d: 0.09, v: 0.1, kind: 'bandpass', f: 900, to: 2400 }); },
   arrive() { tone({ f: 90, to: 190, d: 0.16, v: 0.3, type: 'sine' }); noise({ d: 0.05, v: 0.24, kind: 'lowpass', f: 600, at: 0.15 }); },
 };

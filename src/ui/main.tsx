@@ -3,14 +3,15 @@ import './style.css';
 import './pages.css';
 import './sheets.css';
 import './cover.css';
-import { signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { render } from 'preact';
-import { act, digitAt, type Phase } from '../engine/index.ts';
+import { ENEMIES, ENEMY_IDS, act, digitAt, type Phase } from '../engine/index.ts';
 import { cancel, endTurn, pressBack, pressClear, pressEquals, pressOp, type } from './act.ts';
 import { paperOf } from './backdrop.tsx';
 import { Calc } from './calc.tsx';
 import { Digits } from './digits.tsx';
 import { setCanvas, setLayer } from './fx.ts';
+import { LOOKS } from './looks.ts';
 import { banner, send, sync, toasts } from './play.ts';
 import { Sheets } from './sheets.tsx';
 import { music, wake } from './sound.ts';
@@ -136,6 +137,17 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-music(1, 0);
+// ───────────────────────── the tune, and the faces, for wherever the book is open
+
+const chapter = computed(() => (screen.value === 'game' ? ((shown.value?.chapter ?? 1) - 1) % 6 + 1 : 1));
+const heat = computed(() => {
+  const r = screen.value === 'game' ? shown.value : null;
+  return r?.phase === 'won' ? 1 : r?.phase !== 'fight' ? 0 : r.fight!.tier === 'boss' ? 2 : 1;
+});
+effect(() => music(shown.value?.phase === 'won' ? 1 : chapter.value, heat.value));
+effect(() => {
+  for (const id of ENEMY_IDS) if (ENEMIES[id]!.chapters.includes(chapter.value)) void document.fonts.load(`40px "${LOOKS[id]!.font}"`, '0123456789,');
+});
+
 if (import.meta.env.DEV) Object.assign(window, { game: { truth, send, act, begin, abandon, setRun, sync, tips, screen, shown, saveMeta, sheet, meta, news } });
 render(<App />, document.getElementById('app')!);
