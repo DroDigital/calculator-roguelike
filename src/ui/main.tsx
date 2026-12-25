@@ -15,7 +15,7 @@ import { setCanvas, setLayer } from './fx.ts';
 import { LOOKS } from './looks.ts';
 import { banner, battery, cents, hp, playing, send, sync, toasts } from './play.ts';
 import { Sheets } from './sheets.tsx';
-import { music, wake } from './sound.ts';
+import { music, sound, wake } from './sound.ts';
 import { FightStage } from './stage.tsx';
 import { CoverPage, Intro, MOB, Setup } from './screens/cover.tsx';
 import { DoorsPage } from './screens/doors.tsx';
@@ -172,5 +172,5 @@ const load = (id: string) => void document.fonts.load(`40px "${LOOKS[id]!.font}"
 effect(() => { for (const id of ENEMY_IDS) if (ENEMIES[id]!.chapters.includes(chapter.value)) load(id); });
 for (const [id] of MOB) load(id);
 
-if (import.meta.env.DEV) Object.assign(window, { game: { truth, send, act, begin, abandon, setRun, sync, tips, screen, shown, saveMeta, sheet, meta, news, ask, settings, playing, battery, cents, hp, solve } });
+if (import.meta.env.DEV) Object.assign(window, { game: { truth, send, act, begin, abandon, setRun, sync, tips, screen, shown, saveMeta, sheet, meta, news, ask, settings, playing, battery, cents, hp, solve, sound, music } });
 render(<App />, document.getElementById('app')!);

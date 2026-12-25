@@ -28,9 +28,10 @@ export function wake(): void {
   if (ctx.state === 'suspended') void ctx.resume();
 }
 function volumes(): void {
+  const { sound: loud, music: tuneful } = settings.value; // read before anything else, or the effect below never hears of a change
   if (!ctx) return;
-  sfx.gain.value = settings.value.sound ** 2 * 0.9;
-  mus.gain.setTargetAtTime(settings.value.music ** 2 * 0.55, ctx.currentTime, 0.1);
+  sfx.gain.value = loud ** 2 * 0.9;
+  mus.gain.setTargetAtTime(tuneful ** 2 * 1.1, ctx.currentTime, 0.1);
 }
 effect(volumes);
 
@@ -95,30 +96,31 @@ export const sound = {
   },
   hit(p: number) {
     noise({ d: 0.1 + p * 0.25, v: 0.35 + p * 0.3, kind: 'lowpass', f: 1800 + p * 2500, to: 200 });
-    tone({ f: 150 + p * 40, to: 38, d: 0.18 + p * 0.25, v: 0.6, type: 'sine' });
+    tone({ f: 150 + p * 40, to: 38, d: 0.18 + p * 0.25, v: 0.55, type: 'sine' });
+    tone({ f: 460 + p * 120, to: 120, d: 0.07 + p * 0.05, v: 0.2 + p * 0.12, type: 'square', lp: 1900 }); // a phone can't play the thump, so give it a crack
     if (p > 0.5) noise({ d: 0.3, v: 0.16, kind: 'bandpass', f: 900, to: 160, q: 1.4, at: 0.05 });
   },
   dud() { tone({ f: 260, to: 200, d: 0.08, v: 0.2, type: 'sine' }); tone({ f: 180, to: 140, d: 0.1, v: 0.18, type: 'sine', at: 0.07 }); },
-  clatter() { for (let i = 0; i < 4; i++) tone({ f: 900 + Math.random() * 900, d: 0.05, v: 0.1, type: 'square', lp: 3000, at: i * 0.055 + Math.random() * 0.02 }); },
+  clatter() { for (let i = 0; i < 4; i++) tone({ f: 900 + Math.random() * 900, d: 0.05, v: 0.15, type: 'square', lp: 3000, at: i * 0.055 + Math.random() * 0.02 }); },
   error() { for (const at of [0, 0.17]) { tone({ f: 196, to: 185, d: 0.13, v: 0.26, type: 'sawtooth', lp: 1500, at }); tone({ f: 139, d: 0.13, v: 0.2, type: 'square', lp: 900, at }); } },
   bite() { for (const at of [0, 0.08]) noise({ d: 0.05, v: 0.5, kind: 'bandpass', f: 1300 - at * 6000, q: 1.6, at }); tone({ f: 105, to: 50, d: 0.2, v: 0.5, type: 'sine' }); },
-  heal() { [0, 4, 7].forEach((n, i) => tone({ f: 523 * semi(n), d: 0.13, v: 0.13, type: 'sine', at: i * 0.05 })); },
-  coin() { tone({ f: 988, d: 0.06, v: 0.12, type: 'square', lp: 5000 }); tone({ f: 1319, d: 0.22, v: 0.13, type: 'square', lp: 5000, at: 0.06 }); },
-  spend() { tone({ f: 1319, d: 0.05, v: 0.1, type: 'square', lp: 4000 }); tone({ f: 784, d: 0.14, v: 0.1, type: 'square', lp: 4000, at: 0.05 }); },
-  light(i: number) { tone({ f: 880 * semi(FIVE[i % 10]!), d: 0.05, v: 0.05, type: 'sine' }); },
-  dark() { tone({ f: 300, to: 170, d: 0.1, v: 0.12 }); },
-  print(n = 3) { for (let i = 0; i < n; i++) noise({ d: 0.022, v: 0.12, kind: 'bandpass', f: 3400 + (i % 2) * 700, q: 3, at: i * 0.036 }); },
-  tear() { noise({ d: 0.2, v: 0.28, kind: 'bandpass', f: 1400, to: 5200, q: 0.9 }); },
-  whoosh() { noise({ d: 0.3, v: 0.22, kind: 'bandpass', f: 300, to: 1700, q: 1.4 }); },
-  word() { [0, 7, 12, 16].forEach((n, i) => tone({ f: 392 * semi(n), d: 0.34, v: 0.13, at: i * 0.045 })); },
+  heal() { [0, 4, 7].forEach((n, i) => tone({ f: 523 * semi(n), d: 0.13, v: 0.2, type: 'sine', at: i * 0.05 })); },
+  coin() { tone({ f: 988, d: 0.06, v: 0.17, type: 'square', lp: 5000 }); tone({ f: 1319, d: 0.22, v: 0.18, type: 'square', lp: 5000, at: 0.06 }); },
+  spend() { tone({ f: 1319, d: 0.05, v: 0.15, type: 'square', lp: 4000 }); tone({ f: 784, d: 0.14, v: 0.15, type: 'square', lp: 4000, at: 0.05 }); },
+  light(i: number) { tone({ f: 880 * semi(FIVE[i % 10]!), d: 0.05, v: 0.075, type: 'sine' }); },
+  dark() { tone({ f: 300, to: 170, d: 0.1, v: 0.18 }); },
+  print(n = 3) { for (let i = 0; i < n; i++) noise({ d: 0.022, v: 0.5, kind: 'bandpass', f: 3400 + (i % 2) * 700, q: 3, at: i * 0.036 }); },
+  tear() { noise({ d: 0.2, v: 0.6, kind: 'bandpass', f: 1400, to: 5200, q: 0.9 }); },
+  whoosh() { noise({ d: 0.3, v: 0.8, kind: 'bandpass', f: 300, to: 1700, q: 1.4 }); },
+  word() { [0, 7, 12, 16].forEach((n, i) => tone({ f: 392 * semi(n), d: 0.34, v: 0.19, at: i * 0.045 })); },
   stamp() { noise({ d: 0.07, v: 0.5, kind: 'lowpass', f: 700 }); tone({ f: 120, to: 60, d: 0.14, v: 0.5, type: 'sine' }); },
   glass() { for (let i = 0; i < 7; i++) tone({ f: 1800 + Math.random() * 2600, d: 0.09, v: 0.08, type: 'sine', at: Math.random() * 0.16 }); noise({ d: 0.12, v: 0.2, f: 5200 }); },
-  win() { [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => tone({ f: 392 * semi(n), d: 0.16, v: 0.18, at: i * 0.075 })); },
-  perfect() { [0, 4, 7, 11, 12, 16, 19, 24].forEach((n, i) => { tone({ f: 523 * semi(n), d: 0.4, v: 0.13, type: 'sine', at: i * 0.05 }); tone({ f: 1046 * semi(n), d: 0.2, v: 0.04, at: i * 0.05 + 0.02 }); }); },
-  lose() { [0, -1, -3, -6, -10, -15].forEach((n, i) => tone({ f: 330 * semi(n), to: 310 * semi(n - 0.5), d: 0.3, v: 0.22, type: 'sawtooth', lp: 900, at: i * 0.17 })); },
+  win() { [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => tone({ f: 392 * semi(n), d: 0.16, v: 0.27, at: i * 0.075 })); },
+  perfect() { [0, 4, 7, 11, 12, 16, 19, 24].forEach((n, i) => { tone({ f: 523 * semi(n), d: 0.4, v: 0.19, type: 'sine', at: i * 0.05 }); tone({ f: 1046 * semi(n), d: 0.2, v: 0.06, at: i * 0.05 + 0.02 }); }); },
+  lose() { [0, -1, -3, -6, -10, -15].forEach((n, i) => tone({ f: 330 * semi(n), to: 310 * semi(n - 0.5), d: 0.3, v: 0.32, type: 'sawtooth', lp: 1100, at: i * 0.17 })); },
   /** Something that should not have been divided. */
-  vanish() { noise({ d: 1.9, v: 0.2, kind: 'bandpass', f: 180, to: 6500, q: 1.1 }); for (let i = 0; i < 12; i++) tone({ f: 131 * semi(FIVE[i % 10]! + 12 * Math.floor(i / 5)), d: 1.6 - i * 0.09, v: 0.1, type: 'sine', at: i * 0.13, a: 0.05 }); },
-  open() { noise({ d: 0.09, v: 0.1, kind: 'bandpass', f: 900, to: 2400 }); },
+  vanish() { noise({ d: 1.9, v: 0.5, kind: 'bandpass', f: 180, to: 6500, q: 1.1 }); for (let i = 0; i < 12; i++) tone({ f: 131 * semi(FIVE[i % 10]! + 12 * Math.floor(i / 5)), d: 1.6 - i * 0.09, v: 0.1, type: 'sine', at: i * 0.13, a: 0.05 }); },
+  open() { noise({ d: 0.09, v: 0.4, kind: 'bandpass', f: 900, to: 2400 }); },
   arrive() { tone({ f: 90, to: 190, d: 0.16, v: 0.3, type: 'sine' }); noise({ d: 0.05, v: 0.24, kind: 'lowpass', f: 600, at: 0.15 }); },
 };
 
