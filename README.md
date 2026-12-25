@@ -52,7 +52,7 @@ Six chapters, each with a test at the end, and a last sum nobody's supposed to d
 fight, 24 word problems, 229 upside-down words, 133 famous numbers, a new homework run every day, and an endless mode
 for when you've finished.
 
-![Pi Rate on a desktop](docs/desktop.webp)
+![Pi Rate, near the end of the book, on a desktop](docs/desktop.webp)
 
 ## Working on it
 
