@@ -1,6 +1,6 @@
 // Saying numbers, and the calculator's own short messages.
 
-import type { Refusal } from '../engine/index.ts';
+import { ENEMIES, GRADES, MODELS, type Refusal, type Run } from '../engine/index.ts';
 
 /** 1234567 → 1,234,567 */
 export const full = (n: number): string => Math.round(n).toLocaleString('en-US');
@@ -40,4 +40,20 @@ export function stack(text: string, rows: number): string[] {
     at += take;
   }
   return out;
+}
+
+/** What you would send to a friend: a square for each chapter, and how it ended. */
+export function report(r: Run, letter: string): string {
+  const won = r.phase === 'won';
+  const done = won ? 6 : Math.min(6, r.chapter - 1);
+  const [, y, m, d] = (r.daily && /(\d+)-(\d+)-(\d+)/.exec(r.seed)) || [];
+  const which = y ? `homework for ${new Date(+y, +m! - 1, +d!).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : `seed ${r.seed}`;
+  const where = `chapter ${r.chapter}${r.chapter > 6 ? ' of 6' : ''}`;
+  return [
+    `Carry the One, ${which}`,
+    `${MODELS[r.model]!.name}, ${GRADES[r.grade - 1]!.name.toLowerCase()}`,
+    '🟩'.repeat(done) + (done < 6 ? '🟥' : '') + '⬜'.repeat(Math.max(0, 5 - done)),
+    `Mark: ${letter}. ${won ? 'Finished the book!' : r.log.killer ? `Stopped by ${ENEMIES[r.log.killer]!.name} in ${where}.` : `Reached ${where}.`}`,
+    `${full(r.log.fights)} ${r.log.fights === 1 ? 'number' : 'numbers'} beaten${r.log.best ? `, biggest hit ${short(r.log.best, 1e12)}` : ''}.`,
+  ].join('\n');
 }

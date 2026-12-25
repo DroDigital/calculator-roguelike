@@ -2,12 +2,12 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ENEMIES, ENEMY_IDS, EVENTS, EVENT_IDS, ITEM_IDS, STICKER_IDS } from '../src/engine/index.ts';
+import { ENEMIES, ENEMY_IDS, EVENTS, EVENT_IDS, ITEM_IDS, newRun, STICKER_IDS, type Run } from '../src/engine/index.ts';
 import { ItemArt, StickerArt } from '../src/ui/art.tsx';
 import { paperOf } from '../src/ui/backdrop.tsx';
 import { LOOKS } from '../src/ui/looks.ts';
 import { Scene } from '../src/ui/scenes.tsx';
-import { full, stack } from '../src/ui/words.ts';
+import { full, report, stack } from '../src/ui/words.ts';
 
 const read = (f: string) => readFileSync(new URL(`../src/ui/${f}`, import.meta.url), 'utf8');
 const css = ['style.css', 'pages.css', 'sheets.css', 'cover.css'].map(read).join('\n');
@@ -58,5 +58,36 @@ describe('animations', () => {
       .flatMap((one) => one.trim().split(/\s+/).filter((t) => /^[a-z!][\w-]*$/i.test(t) && !word.test(t) && !/^(?:cubic-bezier|steps|var|calc)$/.test(t)));
     expect(used.length).toBeGreaterThan(20);
     expect([...new Set(used)].filter((n) => !names.includes(n))).toEqual([]);
+  });
+});
+
+describe('a result to send to a friend', () => {
+  const over = (o: Partial<Run>, log: Partial<Run['log']> = {}, seed = 'homework 2026-12-05', daily = true): string[] => {
+    const r = Object.assign(newRun({ seed, daily }), { phase: 'lost' }, o);
+    Object.assign(r.log, log);
+    return report(r, 'C').split('\n');
+  };
+
+  it('says which homework it was, how far it went and what stopped it', () => {
+    expect(over({ chapter: 4 }, { killer: 'pirate', fights: 14, best: 48_221_000 })).toEqual([
+      'Carry the One, homework for 5 December', 'Summa 3, grade 1', '🟩🟩🟩🟥⬜⬜',
+      'Mark: C. Stopped by Pi Rate in chapter 4.', '14 numbers beaten, biggest hit 48,221,000.',
+    ]);
+  });
+  it('gives the seed of an ordinary run, so that a friend can try the same one', () => {
+    expect(over({}, {}, '48213377', false)[0]).toBe('Carry the One, seed 48213377');
+  });
+  it('has six squares however it ended', () => {
+    const squares = (o: Partial<Run>) => over(o)[2];
+    expect(squares({ chapter: 1 })).toBe('🟥⬜⬜⬜⬜⬜');
+    expect(squares({ chapter: 6 })).toBe('🟩🟩🟩🟩🟩🟥');
+    expect(squares({ chapter: 6, phase: 'won' })).toBe('🟩🟩🟩🟩🟩🟩');
+    expect(squares({ chapter: 9, endless: true })).toBe('🟩🟩🟩🟩🟩🟩');
+  });
+  it('copes with nothing beaten, one beaten, giving up and going on past the end', () => {
+    expect(over({ chapter: 1 }).slice(3)).toEqual(['Mark: C. Reached chapter 1.', '0 numbers beaten.']);
+    expect(over({ chapter: 1 }, { fights: 1, best: 99 })[4]).toBe('1 number beaten, biggest hit 99.');
+    expect(over({ chapter: 9, endless: true }, { killer: 'pirate' })[3]).toBe('Mark: C. Stopped by Pi Rate in chapter 9 of 6.');
+    expect(over({ chapter: 6, phase: 'won' })[3]).toBe('Mark: C. Finished the book!');
   });
 });

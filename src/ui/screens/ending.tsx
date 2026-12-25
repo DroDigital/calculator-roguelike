@@ -1,5 +1,6 @@
 // The last sum, and the marked paper you get back however it ends.
 
+import { useState } from 'preact/hooks';
 import { ENEMIES, GRADES, MODELS, type Run } from '../../engine/index.ts';
 import { openPad } from '../act.ts';
 import { Btn, Tap, useSize } from '../bits.tsx';
@@ -11,7 +12,7 @@ import { sound } from '../sound.ts';
 import { chapterName } from '../stage.tsx';
 import { begin, news, screen, shown } from '../state.ts';
 import { tips } from '../tips.ts';
-import { full, short } from '../words.ts';
+import { full, report, short } from '../words.ts';
 import { Mini } from './cover.tsx';
 
 // ───────────────────────── 1 ÷ 0
@@ -68,6 +69,25 @@ const again = (r: Run): void => {
   tips();
 };
 
+async function copy(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch { /* not allowed here, or not there at all: try the old way */ }
+  const box = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+  box.style.cssText = 'position:fixed;opacity:0';
+  document.body.append(box);
+  box.select();
+  try { return document.execCommand('copy'); } catch { return false; } finally { box.remove(); }
+}
+
+/** Something to send to a friend. Where nothing may be copied, it is shown instead, ready to be picked up by hand. */
+function Share({ text }: { text: string }) {
+  const [is, set] = useState<'idle' | 'copied' | 'shown'>('idle');
+  if (is === 'shown') return <textarea class="share" readOnly rows={7} value={text} aria-label="Your result, to copy" onFocus={(e) => e.currentTarget.select()} />;
+  return <Btn kind="small" name="share" onPress={() => { void copy(text).then((ok) => set(ok ? 'copied' : 'shown')); }}><span aria-live="polite">{is === 'copied' ? 'Copied!' : 'Copy result'}</span></Btn>;
+}
+
 /** One and Zero, side by side. */
 function Ten() {
   const [ref, { w, h }] = useSize<HTMLDivElement>();
@@ -105,7 +125,10 @@ export function Ending() {
             <b class="letter-mark" aria-label={`Mark: ${m.letter}`}>{m.letter}</b>
           </div>
           <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          <p class="hint-line">{MODELS[r.model]!.name}, {GRADES[r.grade - 1]!.name.toLowerCase()} · {r.daily ? r.seed : `seed ${r.seed}`}</p>
+          <div class="marked-foot">
+            <p class="hint-line">{MODELS[r.model]!.name}, {GRADES[r.grade - 1]!.name.toLowerCase()} · {r.daily ? r.seed : `seed ${r.seed}`}</p>
+            <Share text={report(r, m.letter)} />
+          </div>
         </section>
         {news.value.map((id) => (
           <section class="unlocked" key={id}><Mini m={MODELS[id]!} /><div><p>New calculator</p><h2>{MODELS[id]!.name}</h2><p>{MODELS[id]!.text}</p></div></section>

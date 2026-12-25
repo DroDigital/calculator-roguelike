@@ -49,7 +49,8 @@ formula sheet.
 Six chapters, each with a test at the end, and a last sum nobody's supposed to do.
 
 7 calculators, 10 grades of difficulty, 68 stickers, 16 operators, 8 kinds of special key, 16 items, 47 numbers to
-fight, 24 word problems, 229 upside-down words, 133 famous numbers, a new homework run every day, and an endless mode
+fight, 24 word problems, 229 upside-down words, 133 famous numbers, a new homework run every day (the same one for
+everybody, with a result to copy for a friend), and an endless mode
 for when you've finished.
 
 ![Pi Rate, near the end of the book, on a desktop](docs/desktop.webp)
