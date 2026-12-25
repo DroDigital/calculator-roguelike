@@ -1,17 +1,38 @@
 // What a tap means. Some things need a second tap to say where; this asks for it.
 
-import { signal } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import {
   FINISH, ITEMS, OPS, STICKERS, digitAt, optionsOf, statsOf, type Good, type Refusal, type Run,
 } from '../engine/index.ts';
 import { move } from './fx.ts';
 import { refuse, send } from './play.ts';
 import { sound } from './sound.ts';
-import { ask, sheet, truth, type Ask } from './state.ts';
+import { ask, settings, sheet, shown, truth, type Ask } from './state.ts';
 import { tips } from './tips.ts';
 
-/** On a phone the keypad tucks away between fights. */
+/** On a phone the keypad tucks away between fights, until somebody wants to look at it. */
 export const padOpen = signal(false);
+let byHand = false;
+let tuck: ReturnType<typeof setTimeout> | undefined;
+export function openPad(on: boolean): void {
+  clearTimeout(tuck);
+  tuck = undefined;
+  padOpen.value = byHand = on;
+}
+/** Something on it has changed: leave it out long enough to be seen. */
+function glimpse(): void {
+  clearTimeout(tuck);
+  padOpen.value = true;
+  tuck = setTimeout(() => { tuck = undefined; padOpen.value = byHand; }, 1400 / settings.value.speed);
+}
+let page = '';
+effect(() => {
+  const p = shown.value?.phase ?? '';
+  if (p === page) return;
+  page = p;
+  byHand = false;
+  if (!tuck) padOpen.value = false;
+});
 
 const run = (): Run => truth()!;
 const please = (a: Ask): void => { sheet.value = null; ask.value = a; tips(); };
@@ -22,6 +43,7 @@ export function answer(at: number): void {
   if (!a) return;
   const why = a.then(at);
   if (why) { if (why !== 'none') refuse(why); return; }
+  if (a.what === 'key' || a.what === 'slot' || a.what === 'op') glimpse();
   if (ask.value === a) ask.value = null;
 }
 
@@ -94,12 +116,10 @@ export function get(from: 'store' | 'reward', i: number, g: Good): void {
   if (from === 'store' && r.cents < r.store!.shelves[i]!.price) { sheet.value = null; refuse('poor'); return; }
   const n = nameOf(g);
   if (g.k === 'key') {
-    padOpen.value = true;
     please({ what: 'slot', text: r.pad.includes(null) ? `Where does the ${n} go? A gap, or on top of another key.` : `Which key does the ${n} replace?`, then: go });
     return;
   }
   if (g.k === 'op' && r.ops.length >= 4 && !r.ops.some((o) => o.id === g.id)) {
-    padOpen.value = true;
     please({ what: 'op', text: `Which operator does ${n} replace?`, then: go });
     return;
   }
@@ -111,15 +131,13 @@ export function get(from: 'store' | 'reward', i: number, g: Good): void {
 
 export function choose(i: number): void {
   const o = optionsOf(run())[i];
-  if (o?.target === 'key') { padOpen.value = true; please({ what: 'key', text: `${o.label}: which key?`, then: (at) => send({ t: 'choose', i, at }) }); return; }
+  if (o?.target === 'key') { please({ what: 'key', text: `${o.label}: which key?`, then: (at) => send({ t: 'choose', i, at }) }); return; }
   if (o?.target === 'sticker') { please({ what: 'sticker', text: `${o.label}: which sticker?`, then: (at) => send({ t: 'choose', i, at }) }); return; }
   send({ t: 'choose', i });
 }
 export function popKey(): void {
-  padOpen.value = true;
   please({ what: 'key', text: 'Which key comes off? It won’t go back on.', then: (at) => send({ t: 'pop', at }) });
 }
 export function moveKey(from: number): void {
-  padOpen.value = true;
   please({ what: 'slot', text: 'Where to? They’ll swap places.', then: (at) => { const why = send({ t: 'move', from, to: at }); if (!why) sound.op(); return why; } });
 }

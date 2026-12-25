@@ -1,7 +1,7 @@
 // The last sum, and the marked paper you get back however it ends.
 
 import { ENEMIES, GRADES, MODELS, type Run } from '../../engine/index.ts';
-import { padOpen } from '../act.ts';
+import { openPad } from '../act.ts';
 import { Btn, Tap, useSize } from '../bits.tsx';
 import { Creature, One } from '../creature.tsx';
 import { Digits } from '../digits.tsx';
@@ -63,7 +63,7 @@ const mark = (r: Run): Mark => {
 const again = (r: Run): void => {
   begin({ model: r.model, grade: r.grade, ...(r.daily ? { seed: r.seed, daily: true } : {}) });
   sound.whoosh();
-  padOpen.value = false;
+  openPad(false);
   sync();
   tips();
 };

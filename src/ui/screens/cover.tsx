@@ -3,7 +3,7 @@
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { GRADES, MODELS, MODEL_IDS, OPS, type ModelDef } from '../../engine/index.ts';
-import { padOpen } from '../act.ts';
+import { openPad } from '../act.ts';
 import { StickerArt } from '../art.tsx';
 import { Btn, useSize } from '../bits.tsx';
 import { Cover, Creature, One } from '../creature.tsx';
@@ -18,7 +18,7 @@ import { short } from '../words.ts';
 /** Open the book where it was left. */
 export function resume(): void {
   screen.value = 'game';
-  padOpen.value = false;
+  openPad(false);
   sync();
   tips();
 }

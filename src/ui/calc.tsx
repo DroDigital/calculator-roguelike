@@ -4,7 +4,7 @@ import { signal, type Signal } from '@preact/signals';
 import {
   FINISH, ITEMS, OPS, STICKERS, currentPlay, digitAt, isPerfect, nextBite, statsOf, type FinishId, type Key, type Outcome, type Run,
 } from '../engine/index.ts';
-import { answer, cancel, padOpen, pressBack, pressClear, pressEquals, pressKey, pressOp, tapItem, tapSticker } from './act.ts';
+import { answer, cancel, openPad, padOpen, pressBack, pressClear, pressEquals, pressKey, pressOp, tapItem, tapSticker } from './act.ts';
 import { ItemArt, StickerArt } from './art.tsx';
 import { Btn, Pips, Tap } from './bits.tsx';
 import { Lcd, Led } from './lcd.tsx';
@@ -39,7 +39,7 @@ export function Calc() {
         <div class="screen"><Lcd /><Led /></div>
         <Pad r={r} />
       </div></div>
-      {!fight && <button type="button" class="tuck" onClick={() => { padOpen.value = !padOpen.value; }}>{open ? 'Put the keys away' : 'Look at the keys'}</button>}
+      {!fight && <button type="button" class="tuck" onClick={() => openPad(!open)}>{open ? 'Put the keys away' : 'Look at the keys'}</button>}
     </section>
   );
 }
