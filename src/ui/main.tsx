@@ -4,11 +4,12 @@ import './pages.css';
 import './sheets.css';
 import './cover.css';
 import { computed, effect, signal } from '@preact/signals';
-import { render } from 'preact';
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { render, type ComponentChildren } from 'preact';
+import { useErrorBoundary, useLayoutEffect, useRef } from 'preact/hooks';
 import { ENEMIES, ENEMY_IDS, act, digitAt, solve, type Phase } from '../engine/index.ts';
 import { cancel, endTurn, pressBack, pressClear, pressEquals, pressOp, type } from './act.ts';
 import { paperOf } from './backdrop.tsx';
+import { Btn } from './bits.tsx';
 import { Calc } from './calc.tsx';
 import { Digits } from './digits.tsx';
 import { setCanvas, setLayer } from './fx.ts';
@@ -47,6 +48,22 @@ function Game() {
       <Page phase={r.phase} key={r.phase === 'fight' ? 'fight' : `${r.chapter}.${r.step}.${r.phase}`} />
       <Calc />
     </div>
+  );
+}
+
+/** A page that falls over says so and offers a way out, rather than going blank. */
+function Net({ children }: { children: ComponentChildren }) {
+  const [error, reset] = useErrorBoundary((e) => console.error(e));
+  if (!error) return <>{children}</>;
+  const leave = () => { sheet.value = null; ask.value = null; screen.value = 'title'; reset(); };
+  return (
+    <main class="oops">
+      <div class="lcd bad"><Digits text="E" cells={8} /></div>
+      <h1>That doesn’t add up</h1>
+      <p>Something broke on this page. It isn’t your sums. Your run is safe, as it was before this.</p>
+      <Btn kind="main" onPress={leave}>Back to the cover</Btn>
+      {truth() && <Btn kind="plain" onPress={() => { abandon(); leave(); }}>Give up on this run</Btn>}
+    </main>
   );
 }
 
@@ -183,4 +200,4 @@ effect(() => { for (const id of ENEMY_IDS) if (ENEMIES[id]!.chapters.includes(ch
 for (const [id] of MOB) load(id);
 
 if (import.meta.env.DEV) Object.assign(window, { game: { truth, send, act, begin, abandon, setRun, sync, tips, screen, shown, saveMeta, sheet, meta, news, ask, settings, playing, battery, cents, hp, solve, sound, music } });
-render(<App />, document.getElementById('app')!);
+render(<Net><App /></Net>, document.getElementById('app')!);

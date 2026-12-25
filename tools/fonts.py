@@ -6,12 +6,13 @@ The results are committed in src/ui/fonts, so you only need this to add a typefa
     pip install fonttools brotli
     python3 tools/fonts.py /tmp/fonts/node_modules
 
-Names are dropped from the subsets; who made what is in src/ui/fonts/LICENSES.md.
+Names are dropped from the subsets; who made what goes in src/ui/fonts/LICENSES.md, with the licences beside it.
 """
 
 import glob
 import io
 import os
+import re
 import sys
 
 from fontTools import subset
@@ -48,8 +49,8 @@ shrikhand sniglet special-elite ultra unifrakturcook
 
 
 def cut(path: str, chars: str, out: str, weight=None) -> str:
-    """Writes a subset and returns the characters it holds."""
-    font = TTFont(path)
+    """Writes a subset and returns the characters it holds. The same input always gives the same file."""
+    font = TTFont(path, recalcTimestamp=False)
     have = set(font.getBestCmap())
     keep = [c for c in chars if ord(c) in have]
     if not keep:
@@ -68,7 +69,7 @@ def cut(path: str, chars: str, out: str, weight=None) -> str:
         font.flavor = None
         font.save(buf)
         lo, hi = weight
-        font = instancer.instantiateVariableFont(TTFont(buf), {'wght': lo if lo == hi else (lo, hi)})
+        font = instancer.instantiateVariableFont(TTFont(buf, recalcTimestamp=False), {'wght': lo if lo == hi else (lo, hi)})
     subset.save_font(font, out, opts)
     return ''.join(keep)
 
@@ -94,6 +95,16 @@ def metrics(path: str) -> tuple[float, float, float]:
         glyphs[cmap[ord(c)]].draw(pen)
         top = max(top, pen.bounds[3])
     return max(hmtx[cmap[ord(c)]][0] for c in '0123456789') / em, top / em, hmtx[cmap[ord(',')]][0] / em
+
+
+def credit(pkg: str) -> tuple[str, str]:
+    """Whose it is, in their words, and which licence it comes under."""
+    text = open(os.path.join(SRC, pkg, 'LICENSE'), encoding='utf-8').read()
+    if 'Apache License' in text:
+        font = TTFont(sorted(glob.glob(os.path.join(SRC, pkg, 'files', '*-latin-*-normal.woff2')))[0])
+        return ' '.join((font['name'].getDebugName(0) or '').split()), 'Apache-2.0'
+    notice = re.split(r'\s*This Font Software is licensed under', text)[0]
+    return ' '.join(notice.split()), 'OFL-1.1'
 
 
 css = ['/* Written by tools/fonts.py */']
@@ -123,3 +134,23 @@ for face in FACES:
 open(os.path.join(OUT, 'fonts.css'), 'w').write('\n'.join(css) + '\n')
 faces += ['} as const;', 'export type Face = keyof typeof FACE;']
 open(os.path.join(OUT, 'faces.ts'), 'w').write('\n'.join(faces) + '\n')
+
+rows = []
+for pkg in sorted({u[1] for u in UI} | {f'@fontsource/{f}' for f in FACES}, key=lambda p: p.split('/')[1]):
+    whose, licence = credit(pkg)
+    rows.append(f"| {pkg.split('/')[1]} | {whose.replace('|', ' / ')} | {licence} |")
+    keep = os.path.join(OUT, f'{licence}.txt')
+    if not os.path.exists(keep):
+        text = open(os.path.join(SRC, pkg, 'LICENSE'), encoding='utf-8').read()
+        open(keep, 'w', encoding='utf-8').write(text if licence != 'OFL-1.1' else text[text.index('This Font Software is licensed under'):])
+open(os.path.join(OUT, 'LICENSES.md'), 'w', encoding='utf-8').write(f"""# Typefaces
+
+Every typeface in the game is free to use and share. The files here are subsets: only the characters the game needs,
+with the internal names removed. Written by `tools/fonts.py` from the licence that came with each one.
+
+The licences are in full in [OFL-1.1.txt](OFL-1.1.txt) and [Apache-2.0.txt](Apache-2.0.txt).
+
+| Typeface | Whose it is | Licence |
+|---|---|---|
+{chr(10).join(rows)}
+""")

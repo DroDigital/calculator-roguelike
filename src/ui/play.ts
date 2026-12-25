@@ -10,7 +10,7 @@ import { FACE } from './fonts/faces.ts';
 import { confetti, dropDigit, float, move, quake, shards, shot, splat, spot } from './fx.ts';
 import { LOOKS } from './looks.ts';
 import { sound } from './sound.ts';
-import { ask, calm, doIt, settings, sheet, shown } from './state.ts';
+import { ask, calm, doIt, settings, sheet, shown, truth } from './state.ts';
 import { hushTip, tips } from './tips.ts';
 import { NO, full, mult, short } from './words.ts';
 
@@ -74,6 +74,15 @@ function settle(r: Run): void {
   if (r.fight) roll(hp, r.fight.hp, 0);
 }
 export function sync(): void { if (shown.value) settle(shown.value); }
+/** The show fell over. Never mind the show: put the real state on screen. */
+function catchUp(): void {
+  const r = truth();
+  wipe();
+  mood.value = 'idle';
+  banner.value = null;
+  shown.value = r && structuredClone(r);
+  sync();
+}
 
 // ───────────────────────── sending an action
 
@@ -81,7 +90,9 @@ const queue: (() => Promise<void> | void)[] = [];
 async function pump(): Promise<void> {
   if (playing.value) return;
   playing.value = true;
-  while (queue.length) await queue.shift()!();
+  while (queue.length) {
+    try { await queue.shift()!(); } catch (e) { console.error(e); catchUp(); }
+  }
   playing.value = false;
   rush = false;
   tips();

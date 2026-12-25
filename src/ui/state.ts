@@ -74,8 +74,10 @@ function save(): void {
 export function doIt(a: Action): { why: Refusal | null; ev: ReturnType<typeof act>['ev']; after: Run } | null {
   if (!run) return null;
   const was = run.phase;
-  const { why, ev } = act(run, a);
+  const next = structuredClone(run); // worked out on a copy, so a run is never left half done
+  const { why, ev } = act(next, a);
   if (!why) {
+    run = next;
     const ended = (run.phase === 'lost' || run.phase === 'won') && run.phase !== was;
     if (ended) saveMeta((m) => { news.value = finish(m, run!); });
     else if (ev.length || run.phase !== was) saveMeta((m) => notice(m, run!));
