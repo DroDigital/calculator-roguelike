@@ -145,7 +145,7 @@ export function Setup() {
             ))}
           </div>
         )}
-        <section class="spec">
+        <section class={`spec ${day ? 'today' : ''}`}>
           {day && <Mini m={m} />}
           <div>
             <h2>{open ? m.name : 'Locked'}</h2>
