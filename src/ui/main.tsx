@@ -107,18 +107,22 @@ function Hover() {
   return <div class="hover" style={{ left: `${left}px`, ...(below ? { top: `${o.y + 40}px` } : { bottom: `${innerHeight - o.y + 14}px` }) }}><b>{o.title}</b>{o.text}</div>;
 }
 let resting: ReturnType<typeof setTimeout> | undefined;
+/** They have just pressed it, so they know what it is. Say nothing until the mouse has been somewhere else. */
+let known: HTMLElement | null = null;
+const titled = (e: Event): HTMLElement | null => (e.target as Element).closest?.<HTMLElement>('[data-title]') ?? null;
 document.addEventListener('pointerover', (e) => {
   clearTimeout(resting);
   over.value = null;
   if (e.pointerType !== 'mouse') return;
-  const el = (e.target as Element).closest?.<HTMLElement>('[data-title]');
-  if (!el) return;
+  const el = titled(e);
+  if (el !== known) known = null;
+  if (!el || known) return;
   resting = setTimeout(() => {
     const b = el.getBoundingClientRect();
     over.value = { x: b.left + b.width / 2, y: b.top < 150 ? b.bottom - 34 : b.top, title: el.dataset.title!, text: el.dataset.tip ?? '' };
-  }, 450);
+  }, 550);
 });
-document.addEventListener('pointerdown', () => { clearTimeout(resting); over.value = null; tabbing = false; }, true);
+document.addEventListener('pointerdown', (e) => { clearTimeout(resting); over.value = null; tabbing = false; known = titled(e); }, true);
 // A mouse may start the sound by going down, a finger only by coming up.
 for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const) document.addEventListener(type, wake, true);
 document.addEventListener('visibilitychange', () => rest(document.hidden));
