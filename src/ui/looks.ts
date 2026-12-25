@@ -56,7 +56,7 @@ export const LOOKS: Record<string, Look> = {
   polly: { font: 'bagel-fat-one', fill: '#57d07c', ink: '#0c3320', eyes: 'pair', hat: 'crest', beak: '#ffb02e', legs: 'many', shoe: '#ffb02e', motion: 'hop' },
   // 3 · mustard
   variable: { font: 'playfair-display', fill: '#fffdf6', ink: INK, eyes: 'shifty', hat: 'fedora', felt: '#5b3a8c', arms: 'hips', legs: 'shoes', shoe: '#5b3a8c', skew: -8, motion: 'sway' },
-  imaginary: { font: 'londrina-shadow', fill: '#fffdf6', ink: '#5b3a8c', thin: true, eyes: 'pair', arms: 'wave', ghost: true, motion: 'float' },
+  imaginary: { font: 'londrina-shadow', fill: '#5b3a8c', ink: '#5b3a8c', thin: true, eyes: 'pair', arms: 'wave', ghost: true, motion: 'float' },
   slope: { font: 'faster-one', fill: '#1b7f9c', ink: '#06303d', thin: true, eyes: 'big', arms: 'up', skew: 0, legs: 'many', shoe: '#ffffff', motion: 'jitter' },
   like: { font: 'gravitas-one', fill: '#9b6be0', ink: '#26104a', eyes: 'twins', arms: 'hips', legs: 'shoes', shoe: '#ffffff', motion: 'sway' },
   // 4 · pink
@@ -68,7 +68,7 @@ export const LOOKS: Record<string, Look> = {
   tangent: { font: 'frijole', fill: '#ff9a3c', ink: '#3b1408', eyes: 'mad', hat: 'propeller', arms: 'wave', legs: 'shoes', shoe: '#ffffff', jumble: 9, motion: 'jitter' },
   hospital: { font: 'abril-fatface', fill: '#ffffff', ink: '#12324a', eyes: 'pair', hat: 'nurse', arms: 'hips', legs: 'shoes', shoe: '#ffffff', motion: 'bob' },
   integral: { font: 'gravitas-one', fill: '#ffe08a', ink: '#3a2a05', eyes: 'monocle', brow: 'posh', hat: 'beret', felt: '#c2283a', arms: 'down', legs: 'shoes', shoe: '#c2283a', motion: 'sway' },
-  tiny: { font: 'press-start-2p', fill: '#ffffff', ink: INK, eyes: 'big', arms: 'wave', legs: 'shoes', shoe: '#ff7aa8', size: 0.42, motion: 'hop' },
+  tiny: { font: 'press-start-2p', fill: '#ffffff', ink: INK, eyes: 'big', arms: 'wave', legs: 'shoes', shoe: '#ff7aa8', size: 0.55, motion: 'hop' },
   gap: { font: 'black-ops-one', fill: '#ffd400', ink: INK, eyes: 'pair', brow: 'flat', arms: 'down', legs: 'boots', split: true, motion: 'still' },
   // 6 · black
   suspect: { font: 'special-elite', fill: '#f4f1e8', ink: '#5e5a52', eyes: 'shifty', hat: 'fedora', felt: '#7a6a52', arms: 'up', legs: 'shoes', shoe: '#7a6a52', motion: 'still' },

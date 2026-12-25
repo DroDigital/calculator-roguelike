@@ -1,0 +1,141 @@
+import './fonts/fonts.css';
+import './style.css';
+import './pages.css';
+import './sheets.css';
+import './cover.css';
+import { signal } from '@preact/signals';
+import { render } from 'preact';
+import { act, digitAt, type Phase } from '../engine/index.ts';
+import { cancel, endTurn, pressBack, pressClear, pressEquals, pressOp, type } from './act.ts';
+import { paperOf } from './backdrop.tsx';
+import { Calc } from './calc.tsx';
+import { Digits } from './digits.tsx';
+import { setCanvas, setLayer } from './fx.ts';
+import { banner, send, sync, toasts } from './play.ts';
+import { Sheets } from './sheets.tsx';
+import { music, wake } from './sound.ts';
+import { FightStage } from './stage.tsx';
+import { CoverPage, Intro, Setup } from './screens/cover.tsx';
+import { DoorsPage } from './screens/doors.tsx';
+import { Ending, Finale } from './screens/ending.tsx';
+import { EventPage } from './screens/event.tsx';
+import { RewardPage } from './screens/reward.tsx';
+import { StorePage } from './screens/store.tsx';
+import { abandon, ask, begin, calm, meta, news, saveMeta, screen, setRun, sheet, shown, truth } from './state.ts';
+import { tips } from './tips.ts';
+
+function Page({ phase }: { phase: Phase }) {
+  switch (phase) {
+    case 'fight': return <FightStage />;
+    case 'doors': return <DoorsPage />;
+    case 'reward': return <RewardPage />;
+    case 'store': return <StorePage />;
+    case 'event': return <EventPage />;
+    default: return null;
+  }
+}
+
+function Game() {
+  const r = shown.value!;
+  const p = paperOf(r.chapter);
+  if (r.phase === 'finale') return <Finale />;
+  if (r.phase === 'lost' || r.phase === 'won') return <Ending />;
+  return (
+    <div class="game" style={{ '--bg': p.bg, '--deep': p.deep, '--on': p.on }}>
+      <Page phase={r.phase} key={r.phase === 'fight' ? 'fight' : `${r.chapter}.${r.step}.${r.phase}`} />
+      <Calc />
+    </div>
+  );
+}
+
+function App() {
+  const b = banner.value;
+  return (
+    <div class={`app at-${screen.value} ${calm.value ? 'calm' : ''}`} data-r="app">
+      {screen.value === 'title' && <CoverPage />}
+      {screen.value === 'intro' && <Intro />}
+      {screen.value === 'setup' && <Setup />}
+      {screen.value === 'game' && shown.value && <Game />}
+      <Sheets />
+      {b && <div class={`banner ${b.cls}`} key={b.key} role="status"><b>{b.text}</b>{b.sub && <span>{b.sub}</span>}</div>}
+      <div class="toasts" role="status">
+        {toasts.value.map((t) => (
+          <div class={`toast ${t.kind}`} key={t.key}>
+            {t.kind === 'word' ? <b><Digits text={t.title} cells={t.title.length} /></b> : t.title && <b>{t.title}</b>}<span>{t.text}</span>
+          </div>
+        ))}
+      </div>
+      <Hover />
+      <div class="layer" ref={setLayer} aria-hidden="true" />
+      <canvas class="fx" ref={setCanvas} aria-hidden="true" />
+    </div>
+  );
+}
+
+// ───────────────────────── what a thing is, when a mouse rests on it
+
+const over = signal<{ x: number; y: number; title: string; text: string } | null>(null);
+function Hover() {
+  const o = over.value;
+  if (!o) return null;
+  const left = Math.max(8, Math.min(innerWidth - 258, o.x - 125));
+  const below = o.y < 150;
+  return <div class="hover" style={{ left: `${left}px`, ...(below ? { top: `${o.y + 40}px` } : { bottom: `${innerHeight - o.y + 14}px` }) }}><b>{o.title}</b>{o.text}</div>;
+}
+let resting: ReturnType<typeof setTimeout> | undefined;
+document.addEventListener('pointerover', (e) => {
+  clearTimeout(resting);
+  over.value = null;
+  if (e.pointerType !== 'mouse') return;
+  const el = (e.target as Element).closest?.<HTMLElement>('[data-title]');
+  if (!el) return;
+  resting = setTimeout(() => {
+    const b = el.getBoundingClientRect();
+    over.value = { x: b.left + b.width / 2, y: b.top < 150 ? b.bottom - 34 : b.top, title: el.dataset.title!, text: el.dataset.tip ?? '' };
+  }, 450);
+});
+document.addEventListener('pointerdown', () => { clearTimeout(resting); over.value = null; wake(); }, true);
+document.addEventListener('keydown', wake, true);
+
+// Eyes follow you around the room.
+document.addEventListener('pointermove', (e) => {
+  const s = document.documentElement.style;
+  s.setProperty('--lx', String(((e.clientX / innerWidth) * 2 - 1).toFixed(2)));
+  s.setProperty('--ly', String(((e.clientY / innerHeight) * 2 - 1).toFixed(2)));
+}, { passive: true });
+
+// ───────────────────────── a real keyboard works too
+
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).tagName === 'INPUT') return;
+  if (e.key === 'Escape') { if (ask.value) cancel(); else if (sheet.value) sheet.value = null; return; }
+  const r = truth();
+  if (screen.value !== 'game' || !r?.fight || r.phase !== 'fight' || ask.value) return;
+  const f = r.fight;
+  if (sheet.value?.k === 'blank' && /^\d$/.test(e.key)) { const { slot } = sheet.value; sheet.value = null; type(slot, Number(e.key)); return; }
+  if (sheet.value) return;
+  const done = () => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur?.(); };
+  if (/^\d$/.test(e.key)) {
+    const d = Number(e.key);
+    const real = f.lit.find((s) => r.pad[s]!.f !== 'blank' && digitAt(r, s) === d);
+    const slot = real ?? f.lit.find((s) => r.pad[s]!.f === 'blank') ?? r.pad.findIndex((k, s) => k && digitAt(r, s) === d);
+    if (slot >= 0) type(slot, r.pad[slot]!.f === 'blank' ? d : undefined);
+    done();
+    return;
+  }
+  const sym: Record<string, string> = { '+': 'add', '-': 'sub', '*': 'mul', x: 'mul', '/': 'div', '%': 'pct', '&': 'glue', '!': 'fact', '^': 'pow' };
+  const named = r.ops.findIndex((o) => o.id === sym[e.key]);
+  const i = named >= 0 ? named : 'qwer'.indexOf(e.key);
+  if (i >= 0 && r.ops[i]) { pressOp(i); done(); return; }
+  switch (e.key) {
+    case '=': case 'Enter': case ' ': pressEquals(); done(); break;
+    case 'Backspace': pressBack(); done(); break;
+    case 'c': case 'Delete': pressClear(); done(); break;
+    case 'End': endTurn(); done(); break;
+    case '?': sheet.value = { k: 'crib' }; done(); break;
+  }
+});
+
+music(1, 0);
+if (import.meta.env.DEV) Object.assign(window, { game: { truth, send, act, begin, abandon, setRun, sync, tips, screen, shown, saveMeta, sheet, meta, news } });
+render(<App />, document.getElementById('app')!);

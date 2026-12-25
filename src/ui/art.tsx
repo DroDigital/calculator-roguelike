@@ -1,0 +1,3 @@
+import { ITEMS, STICKERS } from '../engine/index.ts';
+export const StickerArt = ({ id }: { id: string }) => <svg class="art" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffd23f" stroke="#fff" stroke-width="4" /><text x="32" y="38" text-anchor="middle" font-size="14">{STICKERS[id]!.name.slice(0, 5)}</text></svg>;
+export const ItemArt = ({ id }: { id: string }) => <svg class="art" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="8" fill="#9ad7f5" /><text x="32" y="38" text-anchor="middle" font-size="14">{ITEMS[id]!.name.slice(0, 5)}</text></svg>;

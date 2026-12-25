@@ -11,7 +11,7 @@ import { confetti, dropDigit, float, move, quake, shards, shot, splat, spot } fr
 import { LOOKS } from './looks.ts';
 import { sound } from './sound.ts';
 import { ask, calm, doIt, settings, sheet, shown } from './state.ts';
-import { tips } from './tips.ts';
+import { hushTip, tips } from './tips.ts';
 import { NO, full, mult, short } from './words.ts';
 
 // ───────────────────────── what is on screen while a hit plays out
@@ -107,6 +107,7 @@ export function send(a: Action, quiet = false): Refusal | null {
   const { why, ev, after } = done;
   if (why) { if (!quiet) refuse(why); return why; }
   if (!ev.length && !playing.value) { shown.value = after; settle(after); tips(); return null; }
+  if (ev.length) hushTip();
   queue.push(() => playback(ev, after));
   void pump();
   return null;
@@ -211,7 +212,7 @@ async function hit(e: Extract<Ev, { t: 'hit' }>): Promise<void> {
       lcd.value = { ...lcd.value!, flags: [...lcd.value!.flags, id] };
       if (id === 'word') { lcd.value = { ...lcd.value, mode: 'word', word: (WORDS.get(out.value) ?? '').toUpperCase() }; sound.whoosh(); setTimeout(() => sound.word(), 180); await wait(420); }
     }
-    if (b.by.t !== 'digits') float(n, b.by.t === 'pattern' ? 'lcd' : b.by.t === 'sticker' ? `sticker-${b.by.i}` : b.by.t === 'op' ? `op-${b.by.slot}` : b.by.t === 'key' ? `key-${b.by.slot}` : 'led', b.k === '+' ? 'plus' : 'times', -38, 650);
+    if (b.by.t !== 'digits') float(n, b.by.t === 'pattern' ? `flag-${b.by.id}` : b.by.t === 'sticker' ? `sticker-${b.by.i}` : b.by.t === 'op' ? `op-${b.by.slot}` : b.by.t === 'key' ? `key-${b.by.slot}` : 'led', b.k === '+' ? 'plus' : 'times', -38, 650);
     await wait(Math.max(60, 150 - i * 11));
     i++;
   }
@@ -253,9 +254,9 @@ async function hit(e: Extract<Ev, { t: 'hit' }>): Promise<void> {
 function lose(from: number, to: number, enemy: string): void {
   const gone = String(from).length - (to > 0 ? String(to).length : 0);
   if (gone <= 0) return;
-  const s = spot('foe');
+  const s = spot('foe-digit');
   const look = LOOKS[enemy]!;
-  const size = Math.min(90, Math.max(26, spot('foe-digit').h / FACE[look.font].h));
+  const size = Math.min(150, Math.max(24, (s.h * 0.86) / FACE[look.font].h));
   const floor = spot('calc').y - spot('calc').h / 2 - 8;
   const text = String(from);
   for (let i = 0; i < Math.min(gone, 12); i++) dropDigit({ ...s, x: s.x - s.w / 2 + ((i + 0.5) / text.length) * s.w }, text[i]!, look.font, look.fill, look.ink, size, floor);
