@@ -11,7 +11,7 @@ import { Digits } from '../digits.tsx';
 import { sync } from '../play.ts';
 import { sound } from '../sound.ts';
 import { chapterName } from '../stage.tsx';
-import { begin, hasSave, homework, meta, openModels, saveMeta, screen, sheet, shown, today, topGrade } from '../state.ts';
+import { begin, calm, hasSave, homework, meta, openModels, saveMeta, screen, sheet, shown, today, topGrade } from '../state.ts';
 import { tips } from '../tips.ts';
 import { short } from '../words.ts';
 
@@ -139,7 +139,7 @@ export function Setup() {
         {!day && (
           <div class="shelf" role="radiogroup" aria-label="Calculators">
             {ids.map((id, k) => (
-              <button type="button" role="radio" key={id} aria-checked={k === i} class={`${k === i ? 'on' : ''}`} onClick={() => pick(k)} aria-label={`${MODELS[id]!.name}${openModels.value.includes(id) ? '' : ', locked'}`}>
+              <button type="button" role="radio" key={id} aria-checked={k === i} class={`${k === i ? 'on' : ''}`} onClick={(e) => { pick(k); e.currentTarget.scrollIntoView({ behavior: calm.value ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); }} aria-label={`${MODELS[id]!.name}${openModels.value.includes(id) ? '' : ', locked'}`}>
                 <Mini m={MODELS[id]!} locked={!openModels.value.includes(id)} />
               </button>
             ))}

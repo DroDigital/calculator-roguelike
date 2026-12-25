@@ -43,7 +43,7 @@ export function Lcd() {
       <span class={`dots ${face.top.length > 26 ? 'tiny' : face.top.length > 19 ? 'small' : ''}`}>{face.top}</span>
       <span class="main" data-r="lcd-main">
         <Digits text={face.main} cells={cells} commas flip={face.flip} />
-        {broken > 0 && <span class="masking" style={{ width: `${(broken / cells) * 100}%` }}><i>{broken > 3 ? `${st.digits} digits` : broken > 1 ? st.digits : ''}</i></span>}
+        {broken > 0 && <span class="masking" style={{ width: `${(broken / cells) * 100}%` }}><i>{broken > 2 ? `${st.digits} digits` : ''}</i></span>}
       </span>
       <span class="flags" aria-hidden="true">
         {PATTERNS.map((id) => <i key={id} data-r={`flag-${id}`} class={face.flags.includes(id) ? (face.soft ? 'lit soft' : 'lit') : ''}>{PATTERN[id].lcd}</i>)}
