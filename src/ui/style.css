@@ -109,8 +109,11 @@ svg { display: block; }
 .masking {
   position: absolute; left: -9px; top: 1px; bottom: 0; background: #ead9a4; box-shadow: 0 1px 2px #0005; rotate: -.7deg;
   clip-path: polygon(0 0, 98.5% 0, 97% 12%, 99.5% 24%, 97.5% 38%, 100% 50%, 97.5% 63%, 99.5% 77%, 97% 88%, 99% 100%, 0 100%);
-  display: grid; place-items: center; color: #57451c; font: 20px/1 Pen, Jost, cursive; transition: width .5s;
+  display: grid; place-items: center; color: #57451c; font: 20px/1 Pen, Jost, cursive; transition: width .5s; container-type: inline-size;
 }
+.masking i { white-space: nowrap; }
+@container (max-width: 72px) { .masking i { font-size: 15px; } }
+@container (max-width: 50px) { .masking i { display: none; } }
 .led { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 3px; padding: 6px 7px; border-radius: 7px; background: linear-gradient(170deg, #1a0504, #36100b); color: #ff5136; box-shadow: inset 0 3px 7px #000; overflow: hidden; }
 .led b { font: 700 19px/1 Jost, sans-serif; }
 .led .seg { flex: 1; width: auto; min-width: 0; }
@@ -437,7 +440,8 @@ svg { display: block; }
   .banner { left: 20%; max-width: 38vw; padding: 10px 14px; }
   .banner b, .banner.perfect b { font-size: 34px; }
 }
-@media (min-width: 560px) and (max-width: 760px) and (max-height: 520px) { .calc { width: 66%; } .key.op small { display: none; } .key.op .face { font-size: 26px; } .socket, .slot { width: 35px; height: 35px; } .eq em { font-size: 14px; } }
+@media (min-width: 560px) and (max-width: 760px) and (max-height: 520px) { .calc { width: 66%; } .key.op small { display: none; } .key.op .face { font-size: 26px; } .socket, .slot { width: 35px; height: 35px; } .screen { grid-template-columns: minmax(0, 1fr) 58px; } .lcd { padding-left: 6px; padding-right: 6px; } .lcd .dots { font-size: 14px; } .lcd .dots.small { font-size: 12px; } .lcd .dots.tiny { font-size: 10px; } }
+@media (min-width: 560px) and (max-width: 640px) and (max-height: 520px) { .socket, .slot { width: 29px; height: 29px; } .eq:has(em:not(:empty)) .face { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 .calm *, .calm *::before, .calm *::after { animation-iteration-count: 1 !important; }

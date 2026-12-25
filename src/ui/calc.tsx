@@ -1,6 +1,6 @@
 // The calculator itself: the thing you hold, and everything stuck to it.
 
-import { signal } from '@preact/signals';
+import { signal, type Signal } from '@preact/signals';
 import {
   FINISH, ITEMS, OPS, STICKERS, currentPlay, digitAt, isPerfect, nextBite, statsOf, type FinishId, type Key, type Outcome, type Run,
 } from '../engine/index.ts';
@@ -13,10 +13,16 @@ import { ask, model, next, secret, shown } from './state.ts';
 import { glow } from './tips.ts';
 import { short } from './words.ts';
 
+const fits = (query: string): Signal<boolean> => {
+  const m = matchMedia(query);
+  const s = signal(m.matches);
+  m.addEventListener('change', () => { s.value = m.matches; });
+  return s;
+};
 /** There is room for the calculator beside the page, so it never has to tuck away. */
-const beside = matchMedia('(min-width: 860px), (min-width: 680px) and (max-height: 640px), (min-width: 560px) and (max-height: 520px)');
-const wide = signal(beside.matches);
-beside.addEventListener('change', () => { wide.value = beside.matches; });
+const wide = fits('(min-width: 860px), (min-width: 680px) and (max-height: 640px), (min-width: 560px) and (max-height: 520px)');
+/** A small phone on its side: the = key has to be brief. */
+const tight = fits('(max-width: 760px) and (max-height: 520px)');
 
 export function Calc() {
   const r = shown.value!;
@@ -172,13 +178,13 @@ export function verdict(r: Run, out: Outcome | null): { text: string; cls: strin
   if (out.error === 'overflow') return { text: 'Overflow!', cls: 'bad' };
   if (out.error) return { text: 'Error!', cls: 'bad' };
   if (out.trick === 'none' || out.damage === 0) return { text: 'Nothing', cls: 'bad' };
-  if (out.damage < 0) return { text: `Heals it ${short(-out.damage, 1e6)}`, cls: 'bad' };
+  if (out.damage < 0) return { text: `Heals it ${short(-out.damage, tight.value ? 1e4 : 1e6)}`, cls: 'bad' };
   const total = out.damage * out.strikes;
-  const text = `${out.unsure ? '~' : ''}${short(total, 1e7)}`;
+  const text = `${out.unsure ? '~' : ''}${short(total, tight.value ? 1e5 : 1e7)}`;
   if (out.unsure || total < f.hp) return { text, cls: '' };
   let hp = f.hp;
   for (let i = 1; i < out.strikes && hp > out.damage; i++) hp -= out.damage;
-  return isPerfect(f, hp, out.damage) ? { text: 'Perfect zero!', cls: 'perfect' } : { text: `${text} ✓`, cls: 'kill' };
+  return isPerfect(f, hp, out.damage) ? { text: tight.value ? 'Perfect!' : 'Perfect zero!', cls: 'perfect' } : { text: `${text} ✓`, cls: 'kill' };
 }
 
 function Pad({ r }: { r: Run }) {
