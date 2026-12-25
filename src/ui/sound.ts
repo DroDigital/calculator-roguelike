@@ -25,8 +25,10 @@ export function wake(): void {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     volumes();
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (ctx.state !== 'running') void ctx.resume().catch(() => {});
 }
+/** Quiet while nobody is looking, and back again after. */
+export function rest(quiet: boolean): void { if (ctx) void (quiet ? ctx.suspend() : ctx.resume()).catch(() => {}); }
 function volumes(): void {
   const { sound: loud, music: tuneful } = settings.value; // read before anything else, or the effect below never hears of a change
   if (!ctx) return;

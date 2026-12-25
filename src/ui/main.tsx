@@ -15,7 +15,7 @@ import { setCanvas, setLayer } from './fx.ts';
 import { LOOKS } from './looks.ts';
 import { banner, battery, cents, hp, playing, send, sync, toasts } from './play.ts';
 import { Sheets } from './sheets.tsx';
-import { music, sound, wake } from './sound.ts';
+import { music, sound, rest, wake } from './sound.ts';
 import { FightStage } from './stage.tsx';
 import { CoverPage, Intro, MOB, Setup } from './screens/cover.tsx';
 import { DoorsPage } from './screens/doors.tsx';
@@ -118,8 +118,10 @@ document.addEventListener('pointerover', (e) => {
     over.value = { x: b.left + b.width / 2, y: b.top < 150 ? b.bottom - 34 : b.top, title: el.dataset.title!, text: el.dataset.tip ?? '' };
   }, 450);
 });
-document.addEventListener('pointerdown', () => { clearTimeout(resting); over.value = null; wake(); }, true);
-document.addEventListener('keydown', wake, true);
+document.addEventListener('pointerdown', () => { clearTimeout(resting); over.value = null; tabbing = false; }, true);
+// A mouse may start the sound by going down, a finger only by coming up.
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const) document.addEventListener(type, wake, true);
+document.addEventListener('visibilitychange', () => rest(document.hidden));
 
 // Eyes follow you around the room.
 document.addEventListener('pointermove', (e) => {
@@ -130,7 +132,11 @@ document.addEventListener('pointermove', (e) => {
 
 // ───────────────────────── a real keyboard works too
 
+/** Somebody is getting around with Tab, so Enter should press what they have got to. */
+let tabbing = false;
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') tabbing = true;
+  if (tabbing && (e.key === 'Enter' || e.key === ' ') && document.activeElement instanceof HTMLButtonElement) return;
   if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).tagName === 'INPUT') return;
   if (e.key === 'Escape') { if (ask.value) cancel(); else if (sheet.value) sheet.value = null; return; }
   const r = truth();
