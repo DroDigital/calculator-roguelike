@@ -17,8 +17,8 @@ pocket calculator already does:
    number explode. That is the combo system.
 2. **The display is only so wide.** Go past it and you get `E`. That is the push-your-luck.
 3. **Numbers have personalities.** 729 is a square and a cube. 7 + 30 stays prime five times in a row.
-   37 × 3 = = = goes 111, 333, 999. 7738 turned upside down says BELL. That is the critical-hit system, and none of it had
-   to be invented.
+   37 × 9 is 333, and `+` `=` `=` after it goes 666, 999. 7738 turned upside down says BELL. That is the critical-hit
+   system, and none of it had to be invented.
 
 So the content is not just the list of stickers; it is arithmetic itself, and players bring home real facts.
 
@@ -45,11 +45,11 @@ So the content is not just the list of stickers; it is arithmetic itself, and pl
 | Damage | **result × multiplier**. The multiplier starts at the number of digits used in this chain. |
 | Chains | Carry on from a result with another operator. The digits keep counting, so the multiplier climbs. |
 | Repeat | `=` on its own repeats the last operation. An operator with no second number uses the display itself: `9 × =` is 81. |
-| Overflow | A result wider than the display is an error: no damage, the turn ends, lose battery. |
+| Overflow | A result wider than the display is an error: no damage, the turn ends, 10 battery gone. Dividing by zero is the same. |
 | Patterns | PRIME, SQUARE, CUBE, MIRROR, REPEAT, STAIRS, ROUND, 2ⁿ, TRIANGLE, FIBONACCI, WORD and FAMOUS add to the multiplier. They stack. |
 | C | Throws away the digits you have typed (or the whole hand) and lights new ones. Three per fight. |
 | Battery | Your health. A number that survives your turn takes a bite. |
-| Perfect zero | Finish a number on exactly 0 for battery and change. |
+| Perfect zero | Finish a number with no more than 1% of its full size to spare: 10 battery and 4¢. |
 
 The four starting operators each have a job: `×` grows, `+` adds multiplier, `−` recharges the battery and
 `÷` halves the next bite.
@@ -63,9 +63,9 @@ Six chapters: Arithmetic, Geometry, Algebra, Statistics, Calculus, Zero. Each on
 
 `problem → choice → choice → school store → chapter test`
 
-Choices are doors that show what is behind them: which number, its trick, and what kind of reward you get.
-Beating a chapter test fixes one more digit of the display (3 → 8), which multiplies everything by ten and
-retires last chapter's favourite sum.
+Choices are doors that show what is behind them: which number, its trick, and what kind of reward you get. The test at
+the end is on the page from the start, so there is something to build towards. Beating it recharges you and mends one
+more digit of the display (3 → 8), which multiplies everything by ten and retires last chapter's favourite sum.
 
 **What you build**
 
@@ -74,7 +74,7 @@ retires last chapter's favourite sum.
   number twice (REPEAT), `⇋` mirrors it (MIRROR), `Σ` piles it up (TRIANGLE), `P→` finds the next prime.
 - **Stickers**: the relics. Five slots, scored left to right, so order matters.
 - **Flash cards** raise a pattern's level.
-- **Pencil case**: one-shot items.
+- **Pockets**: two, for one-shot items.
 
 **Word problems** are the events: Monty Hall, Hilbert's Hotel, the trolley, Banach–Tarski, Newcomb's box. The effects follow the maths
 (everyone in the Hotel moves up one, so every key goes up by 1).
@@ -85,8 +85,8 @@ Each enemy *is* its remaining health, set in its own typeface, with eyes. Hit it
 one sentence long and change which sums are good: *even results do half*, *a hit must beat the last one*,
 *results are read backwards*. Bosses are the same idea with sharper teeth.
 
-The last one is Zero. It counts up instead of down, and it eats your keys. When it is full there is only one sum left on the
-keypad.
+The last one is Zero. It counts up instead of down, and turns your keys into noughts. When it overflows there is only one
+sum left on the keypad, and nobody is supposed to do it.
 
 ## Look and sound
 
@@ -101,7 +101,8 @@ keypad.
 
 - `src/engine`: pure, deterministic, no DOM. A run is plain JSON. `act(run, action)` changes it and returns
   events for the interface to play. Every random draw comes from a named, seeded stream, so a seed is a run.
-- `src/ui`: Preact. Shows the engine's state and animates its events; holds no rules.
+- `src/ui`: Preact. Shows the engine's state and animates its events; holds no rules. The run is always a step ahead of
+  the screen, so an animation can be hurried, skipped or even fail without changing what happened.
 - `tools/sim.ts`: players of different skill play thousands of runs through the same `act()`. Balance numbers
   come from there.
 - One self-contained HTML file. No server, no network, no tracking. Progress lives in `localStorage`.

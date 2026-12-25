@@ -148,7 +148,8 @@ open(os.path.join(OUT, 'LICENSES.md'), 'w', encoding='utf-8').write(f"""# Typefa
 Every typeface in the game is free to use and share. The files here are subsets: only the characters the game needs,
 with the internal names removed. Written by `tools/fonts.py` from the licence that came with each one.
 
-The licences are in full in [OFL-1.1.txt](OFL-1.1.txt) and [Apache-2.0.txt](Apache-2.0.txt).
+The licences are the SIL Open Font License 1.1 (OFL-1.1.txt, https://openfontlicense.org) and the Apache License 2.0
+(Apache-2.0.txt, https://www.apache.org/licenses/LICENSE-2.0).
 
 | Typeface | Whose it is | Licence |
 |---|---|---|
