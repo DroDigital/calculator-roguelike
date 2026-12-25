@@ -5,24 +5,25 @@ import './sheets.css';
 import './cover.css';
 import { computed, effect, signal } from '@preact/signals';
 import { render } from 'preact';
-import { ENEMIES, ENEMY_IDS, act, digitAt, type Phase } from '../engine/index.ts';
+import { useLayoutEffect, useRef } from 'preact/hooks';
+import { ENEMIES, ENEMY_IDS, act, digitAt, solve, type Phase } from '../engine/index.ts';
 import { cancel, endTurn, pressBack, pressClear, pressEquals, pressOp, type } from './act.ts';
 import { paperOf } from './backdrop.tsx';
 import { Calc } from './calc.tsx';
 import { Digits } from './digits.tsx';
 import { setCanvas, setLayer } from './fx.ts';
 import { LOOKS } from './looks.ts';
-import { banner, send, sync, toasts } from './play.ts';
+import { banner, battery, cents, hp, playing, send, sync, toasts } from './play.ts';
 import { Sheets } from './sheets.tsx';
 import { music, wake } from './sound.ts';
 import { FightStage } from './stage.tsx';
-import { CoverPage, Intro, Setup } from './screens/cover.tsx';
+import { CoverPage, Intro, MOB, Setup } from './screens/cover.tsx';
 import { DoorsPage } from './screens/doors.tsx';
 import { Ending, Finale } from './screens/ending.tsx';
 import { EventPage } from './screens/event.tsx';
 import { RewardPage } from './screens/reward.tsx';
 import { StorePage } from './screens/store.tsx';
-import { abandon, ask, begin, calm, meta, news, saveMeta, screen, setRun, sheet, shown, truth } from './state.ts';
+import { abandon, ask, begin, calm, meta, news, saveMeta, screen, setRun, settings, sheet, shown, truth } from './state.ts';
 import { tips } from './tips.ts';
 
 function Page({ phase }: { phase: Phase }) {
@@ -59,16 +60,38 @@ function App() {
       {screen.value === 'game' && shown.value && <Game />}
       <Sheets />
       {b && <div class={`banner ${b.cls}`} key={b.key} role="status"><b>{b.text}</b>{b.sub && <span>{b.sub}</span>}</div>}
-      <div class="toasts" role="status">
-        {toasts.value.map((t) => (
-          <div class={`toast ${t.kind}`} key={t.key}>
-            {t.kind === 'word' ? <b><Digits text={t.title} cells={t.title.length} /></b> : t.title && <b>{t.title}</b>}<span>{t.text}</span>
-          </div>
-        ))}
-      </div>
+      <Toasts />
       <Hover />
       <div class="layer" ref={setLayer} aria-hidden="true" />
       <canvas class="fx" ref={setCanvas} aria-hidden="true" />
+    </div>
+  );
+}
+
+/** Little notes. In a fight they stand on the number line, clear of the number's face and One's advice; anywhere else, along the top. */
+function Toasts() {
+  const list = toasts.value;
+  const ref = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
+  const phase = shown.value?.phase;
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const app = el.parentElement!.getBoundingClientRect();
+    const page = el.parentElement!.querySelector('main')?.getBoundingClientRect() ?? app;
+    const line = el.parentElement!.querySelector('.stage .ground')?.getBoundingClientRect();
+    el.style.transition = busy.current ? '' : 'none';
+    el.style.left = `${page.left - app.left}px`;
+    el.style.width = `${page.width}px`;
+    el.style.top = `${line ? Math.max(12, line.top - app.top - el.offsetHeight - 4) : 12}px`;
+    busy.current = list.length > 0;
+  }, [list, phase]);
+  return (
+    <div class="toasts" role="status" ref={ref}>
+      {list.map((t) => (
+        <div class={`toast ${t.kind}`} key={t.key}>
+          {t.kind === 'word' ? <b><Digits text={t.title} cells={t.title.length} /></b> : t.title && <b>{t.title}</b>}<span>{t.text}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -145,9 +168,9 @@ const heat = computed(() => {
   return r?.phase === 'won' ? 1 : r?.phase !== 'fight' ? 0 : r.fight!.tier === 'boss' ? 2 : 1;
 });
 effect(() => music(shown.value?.phase === 'won' ? 1 : chapter.value, heat.value));
-effect(() => {
-  for (const id of ENEMY_IDS) if (ENEMIES[id]!.chapters.includes(chapter.value)) void document.fonts.load(`40px "${LOOKS[id]!.font}"`, '0123456789,');
-});
+const load = (id: string) => void document.fonts.load(`40px "${LOOKS[id]!.font}"`, '0123456789,');
+effect(() => { for (const id of ENEMY_IDS) if (ENEMIES[id]!.chapters.includes(chapter.value)) load(id); });
+for (const [id] of MOB) load(id);
 
-if (import.meta.env.DEV) Object.assign(window, { game: { truth, send, act, begin, abandon, setRun, sync, tips, screen, shown, saveMeta, sheet, meta, news } });
+if (import.meta.env.DEV) Object.assign(window, { game: { truth, send, act, begin, abandon, setRun, sync, tips, screen, shown, saveMeta, sheet, meta, news, ask, settings, playing, battery, cents, hp, solve } });
 render(<App />, document.getElementById('app')!);

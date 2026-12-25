@@ -75,12 +75,13 @@ const SLIDES: { text: string; cls: string; art: () => JSX.Element }[] = [
   { text: 'All but One.', cls: 's-one', art: () => <One h={210} /> },
   { text: 'Digits are ammo. Operators are weapons. = is the trigger. Carry the One to the end of the book.', cls: 's-go', art: () => <One h={230} pose="cheer" /> },
 ];
+export const MOB = [['hippo', 88_063], ['pemdas', 4096], ['cumference', 31_415], ['polly', 7207], ['fry', 580]] as const;
 function Mob() {
   const [ref, { w, h }] = useSize<HTMLDivElement>();
   return (
     <div class="mob" ref={ref}>
-      {w > 0 && ([['hippo', 88_063], ['pemdas', 4096], ['cumference', 31_415], ['polly', 7207], ['fry', 580]] as const).map(([id, n], i) => (
-        <span key={id} style={{ animationDelay: `${i * 0.13}s` }}><Creature id={id} n={n} max={n} w={Math.min(w, 430)} h={Math.min(h / 4.3, 130)} mood="idle" /></span>
+      {w > 0 && MOB.map(([id, n], i) => (
+        <span key={id} style={{ animationDelay: `${i * 0.13}s` }}><Creature id={id} n={n} max={n} w={Math.min(w, 430)} h={Math.min(h / 5.3, 130)} mood="idle" /></span>
       ))}
     </div>
   );
@@ -91,7 +92,7 @@ export function Intro() {
   const done = () => { saveMeta((m) => { if (!m.tips.includes('intro')) m.tips.push('intro'); }); start({ model: 'standard', grade: 1 }); };
   const on = () => { sound.tap(); if (i < SLIDES.length - 1) slide.value = i + 1; else done(); };
   return (
-    <main class={`intro ${s.cls}`} onClick={on}>
+    <main class={`intro ${s.cls}`} onClick={(e) => { if (!(e.target as Element).closest('button')) on(); }}>
       <div class="intro-art" key={`a${i}`}>{s.art()}</div>
       <p key={i} role="status">{s.text}</p>
       <div class="intro-foot">

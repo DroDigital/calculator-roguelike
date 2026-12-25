@@ -174,7 +174,7 @@ export function verdict(r: Run, out: Outcome | null): { text: string; cls: strin
   if (out.trick === 'none' || out.damage === 0) return { text: 'Nothing', cls: 'bad' };
   if (out.damage < 0) return { text: `Heals it ${short(-out.damage, 1e6)}`, cls: 'bad' };
   const total = out.damage * out.strikes;
-  const text = `${out.unsure ? '~' : ''}${short(total, 1e8)}`;
+  const text = `${out.unsure ? '~' : ''}${short(total, 1e7)}`;
   if (out.unsure || total < f.hp) return { text, cls: '' };
   let hp = f.hp;
   for (let i = 1; i < out.strikes && hp > out.damage; i++) hp -= out.damage;
@@ -200,7 +200,7 @@ function Pad({ r }: { r: Run }) {
             <span class="face">C</span><Pips n={f!.clears} of={st.clears} />
           </Tap>
           <Tap class={`key eq ${says.cls} ${glow.value === 'equals' ? 'hint' : ''} ${wait ? 'idle' : ''}`} name="equals" onPress={pressEquals} aria-label={`Equals. ${says.text}. ${f!.eq} left this turn`} tipTitle={`= · ${f!.eq} left this turn`} tip="Works it out and hits. On its own it does the last bit again.">
-            <Pips n={f!.eq} of={st.equals} /><span class="face">=</span><em aria-hidden="true">{says.text}</em>
+            <Pips n={f!.eq} of={st.equals} /><span class="face">=</span><em aria-hidden="true" class={says.text.length > 9 ? 'long' : ''}>{says.text}</em>
           </Tap>
         </>
       )}

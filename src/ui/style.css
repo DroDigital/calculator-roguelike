@@ -21,7 +21,7 @@ body {
   font: 400 16px/1.32 Jost, Symbols, system-ui, sans-serif; color: var(--ink);
   -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; touch-action: manipulation;
 }
-#app { height: 100%; }
+#app { height: 100%; overflow: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; }
 h1, h2, h3, p { margin: 0; text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
@@ -183,6 +183,7 @@ svg { display: block; }
 .eq .face { font-size: calc(var(--kh) * .78); font-weight: 600; margin-top: -4px; }
 .eq em { flex: 0 1 auto; min-width: 0; font-style: normal; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .eq em:empty { display: none; }
+.eq em.long { font-size: 15px; letter-spacing: -.01em; }
 .eq.idle { background: color-mix(in srgb, var(--orange) 55%, var(--case)); }
 .eq.bad { background: #97291a; box-shadow: inset 0 2px 0 #ffffff30, 0 4px 0 #57130a, 0 6px 5px #0000004d; }
 .eq.perfect { background: #ffc73a; color: #4a2f00; box-shadow: inset 0 2px 0 #fff9, 0 4px 0 #a87400, 0 6px 5px #0000004d; }
@@ -331,12 +332,12 @@ svg { display: block; }
 .banner span { font-size: 17px; font-weight: 500; }
 .banner.perfect b { font-size: 56px; }
 
-.toasts { position: absolute; z-index: 22; left: 0; right: 0; top: 64px; display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+.toasts { position: absolute; z-index: 22; left: 0; width: 100%; top: 12px; display: grid; justify-items: center; gap: 6px; pointer-events: none; transition: top .3s cubic-bezier(.2, .8, .3, 1); }
 .toast { display: flex; align-items: center; gap: 12px; max-width: min(92vw, 400px); padding: 8px 16px; background: var(--ink); color: #fff; border-radius: 9px; box-shadow: 0 5px 14px #0005; animation: toast 3.6s both; font-size: 15.5px; line-height: 1.22; }
 .toast b { flex: none; font-size: 21px; font-variant-numeric: tabular-nums; }
 .toast.word b { color: var(--lcd-ink); background: var(--lcd); padding: 5px 9px; border-radius: 5px; }
 .toast .seg { width: auto; height: 21px; }
-@keyframes toast { from { transform: translateY(-18px); opacity: 0; } 6%, 93% { transform: none; opacity: 1; } to { opacity: 0; } }
+@keyframes toast { from { transform: translateY(14px); opacity: 0; } 6%, 93% { transform: none; opacity: 1; } to { opacity: 0; } }
 
 .hover { position: fixed; z-index: 40; max-width: 250px; padding: 8px 12px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 15px; line-height: 1.28; pointer-events: none; box-shadow: 0 6px 18px #0006; }
 .hover b { display: block; font-weight: 700; }
@@ -415,9 +416,11 @@ svg { display: block; }
   .flags { display: flex; justify-content: flex-start; gap: 4px; margin: 0; overflow: hidden; }
   .flags i:not(.lit), .brand { display: none; }
   .head { grid-template-columns: 1fr 1fr; }
-  .key.eq { gap: 6px; padding: 0 6px; }
-  .eq .face { font-size: 30px; }
-  .eq em { font-size: 16px; }
+  .key.eq { gap: 5px; padding: 0 4px; }
+  .eq .face { font-size: 24px; margin-top: -2px; }
+  .eq em, .eq em.long { font-size: 13.5px; }
+  .lcd .dots { font-size: 17px; } .lcd .dots.small { font-size: 14px; } .lcd .dots.tiny { font-size: 12px; }
+  .masking { font-size: 14px; }
   .tuck { display: none; }
   .caption { padding: 6px 6px 0 max(6px, env(safe-area-inset-left)); }
   .who { padding: 5px 10px 6px; }

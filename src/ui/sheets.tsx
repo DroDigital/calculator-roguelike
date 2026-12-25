@@ -14,7 +14,7 @@ import { Creature } from './creature.tsx';
 import { Digits } from './digits.tsx';
 import { GoodArt, KeyArt, OpArt, RARITY, about } from './goods.tsx';
 import { hush, sound } from './sound.ts';
-import { send } from './play.ts';
+import { send, tape } from './play.ts';
 import { abandon, meta, screen, set, settings, sheet, shown, type Sheet } from './state.ts';
 import { Lines } from './stage.tsx';
 import { full, short } from './words.ts';
@@ -65,7 +65,7 @@ function Body({ s }: { s: Sheet }) {
         <div class="row"><Btn kind="pale" onPress={() => { sheet.value = null; }}>Keep playing</Btn><Btn kind="danger" onPress={() => { abandon(); sheet.value = null; screen.value = 'title'; }}>Give up</Btn></div>
       </>
     );
-    case 'tape': return <div class="long-tape"><Lines last={30} /></div>;
+    case 'tape': return tape.value.length ? <div class="long-tape"><Lines last={30} /></div> : <p class="none">Nothing printed yet. Every hit you make gets written down here, with the working.</p>;
     default: return r && <ThingSheet s={s} r={r} />;
   }
 }
