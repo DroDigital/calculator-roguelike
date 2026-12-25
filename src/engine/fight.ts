@@ -230,7 +230,7 @@ export function currentPlay(run: Run): Play | null {
 }
 
 /** What = would do, without doing it. */
-export function preview(run: Run): (Outcome & { free: boolean }) | null {
+export function preview(run: Run): Outcome | null {
   const f = run.fight;
   if (!f || f.over || f.eq <= 0) return null;
   const p = currentPlay(run);

@@ -105,6 +105,8 @@ export interface Outcome {
   trick: null | 'weak' | 'strong' | 'none';
   /** luck is involved, so a preview can only guess */
   unsure: boolean;
+  /** did not use up a calculation */
+  free: boolean;
 }
 
 // ───────────────────────── a fight

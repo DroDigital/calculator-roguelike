@@ -79,13 +79,13 @@ export function acting(run: Run, i: number): { def: StickerDef; s: Sticker } | n
   return null;
 }
 
-const fail = (error: 'overflow' | 'zero', raw: number): Outcome & { free: boolean } => ({
+const fail = (error: 'overflow' | 'zero', raw: number): Outcome => ({
   error, raw, value: 0, bends: [], patterns: [], mult: 0, beats: [], damage: 0, strikes: 0, trick: null, unsure: false, free: false,
 });
 
 export function resolve(
   run: Run, f: Fight, t: Trail, p: Play, roll: (() => number) | null, quiet = false, st = statsOf(run),
-): Outcome & { free: boolean } {
+): Outcome {
   const h = new Hit(run, f, t, p, roll, quiet);
   const enemy = foe(f);
   const limit = 10 ** st.digits;

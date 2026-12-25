@@ -15,6 +15,7 @@ import os
 import sys
 
 from fontTools import subset
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
@@ -23,7 +24,7 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'src', 'ui', 'fonts')
 
 LATIN = ''.join(map(chr, range(0x20, 0x7F))) + '\u00a0¢°²³·½×÷éöôñàüπ∞≈≠≤≥√∫–—‘’“”…−±'
 SYMBOLS = '⇋→←↑↓Σ★✓△'
-DIGITS = '0123456789,'
+DIGITS = '0123456789,x'
 
 # family in the stylesheet, package, file, characters, (weight range or None)
 UI = [
@@ -37,7 +38,7 @@ UI = [
     ('Symbols', '@fontsource/noto-sans-jp', 'noto-sans-jp-{}-400-normal', '〃', None),
 ]
 
-# One typeface per personality. Digits and a comma are all a number needs.
+# One typeface per personality. Digits, a comma and an x are all a number needs.
 FACES = """
 abril-fatface alfa-slab-one bagel-fat-one black-ops-one bowlby-one bungee butcherman chango climate-crisis creepster
 ewert fascinate faster-one frijole gravitas-one limelight lobster londrina-shadow modak monoton orbitron
@@ -83,6 +84,18 @@ def ranges(chars: str) -> str:
     return ', '.join(f'U+{a:X}' if a == b else f'U+{a:X}-{b:X}' for a, b in runs)
 
 
+def metrics(path: str) -> tuple[float, float, float]:
+    """Widest digit, height of the tallest digit and width of the comma, in ems."""
+    font = TTFont(path)
+    cmap, hmtx, glyphs, em = font.getBestCmap(), font['hmtx'], font.getGlyphSet(), font['head'].unitsPerEm
+    top = 0
+    for c in '0123456789':
+        pen = BoundsPen(glyphs)
+        glyphs[cmap[ord(c)]].draw(pen)
+        top = max(top, pen.bounds[3])
+    return max(hmtx[cmap[ord(c)]][0] for c in '0123456789') / em, top / em, hmtx[cmap[ord(',')]][0] / em
+
+
 css = ['/* Written by tools/fonts.py */']
 for family, pkg, pattern, chars, weight in UI:
     left = chars
@@ -98,10 +111,15 @@ for family, pkg, pattern, chars, weight in UI:
             break
     if left:
         print(family, 'has no', left)
+faces = ['// Written by tools/fonts.py: widest digit, tallest digit and comma, in ems.', 'export const FACE = {']
 for face in FACES:
     files = glob.glob(os.path.join(SRC, '@fontsource', face, 'files', f'{face}-latin-[0-9]*-normal.woff2'))
     best = max(files, key=lambda p: int(p.split('-')[-2]))
     if len(cut(best, DIGITS, os.path.join(OUT, f'{face}.woff2'))) != len(DIGITS):
         sys.exit(f'{face} has digits missing')
+    w, h, comma = metrics(best)
+    faces.append(f"  '{face}': {{ w: {w:.3f}, h: {h:.3f}, comma: {comma:.3f} }},")
     css.append(f"@font-face {{ font-family: '{face}'; src: url('./{face}.woff2') format('woff2'); font-display: block; }}")
 open(os.path.join(OUT, 'fonts.css'), 'w').write('\n'.join(css) + '\n')
+faces += ['} as const;', 'export type Face = keyof typeof FACE;']
+open(os.path.join(OUT, 'faces.ts'), 'w').write('\n'.join(faces) + '\n')
