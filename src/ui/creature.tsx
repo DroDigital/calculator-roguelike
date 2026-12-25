@@ -7,7 +7,7 @@ import { FACE } from './fonts/faces.ts';
 import { ASIDE, HATS } from './hats.tsx';
 import { LOOKS, ONE, type Look } from './looks.ts';
 import type { Mood } from './play.ts';
-import { full } from './words.ts';
+import { full, stack } from './words.ts';
 
 let ids = 0;
 const useClip = (): string => useMemo(() => `c${++ids}`, []);
@@ -15,12 +15,16 @@ const clamp = (lo: number, v: number, hi: number): number => Math.max(lo, Math.m
 
 // ───────────────────────── the digits
 
-interface Body { text: string; xs: number[]; rot: number[] | null; width: number; size: number }
-function layout(look: Look, text: string): Body {
+/** One line of digits. `y` is where its top is: 0 for the bottom row, less for the ones standing on it. */
+interface Row { text: string; xs: number[]; rot: number[] | null; width: number; size: number; y: number }
+interface Body { rows: Row[]; width: number }
+const STOREY = 116;
+
+function layRow(look: Look, text: string, y: number): Row {
   const face = FACE[look.font];
   const u = 100 / face.h;
   // An x is only as tall as an x, so it has to be bigger to look a digit in the eye.
-  if (text === 'x') return { text, xs: [0], rot: null, width: 112, size: 195 };
+  if (text === 'x') return { text, xs: [0], rot: null, width: 112, size: 195, y };
   const cell = face.w * u * (look.thin ? 1.04 : 0.98) + 3;
   const comma = face.comma * u * 0.92 + 1;
   const widths = [...text].map((c) => (c === ',' ? comma : cell));
@@ -30,17 +34,30 @@ function layout(look: Look, text: string): Body {
   let x = -width / 2;
   const xs = widths.map((w, i) => { if (i === mid) x += gap; const at = x + w / 2; x += w; return Math.round(at * 10) / 10; });
   const j = look.jumble;
-  return { text, xs, rot: j ? widths.map((_, i) => Math.round(Math.sin(i * 12.9898 + 4) * j)) : null, width, size: u };
+  return { text, xs, rot: j ? widths.map((_, i) => Math.round(Math.sin((i - y) * 12.9898 + 4) * j)) : null, width, size: u, y };
 }
 
-function Glyphs({ b, look }: { b: Body; look: Look }) {
-  const at = { x: b.xs.join(' '), rotate: b.rot?.join(' '), 'font-family': look.font, 'font-size': b.size, 'text-anchor': 'middle' as const };
+function layout(look: Look, text: string, rows = 1): Body {
+  const lines = stack(text, rows);
+  const laid = lines.map((t, i) => layRow(look, t, (i + 1 - lines.length) * STOREY));
+  return { rows: laid, width: Math.max(...laid.map((r) => r.width)) };
+}
+
+/** The bottom row goes in first, so that the others stand in front of it. */
+function Glyphs({ rows, look, mark }: { rows: Row[]; look: Look; mark?: boolean }) {
   return (
     <>
-      {look.thin
-        ? <text {...at} y="105" fill="#000" opacity=".2">{b.text}</text>
-        : <text {...at} y="107" fill={look.ink} stroke={look.ink} stroke-width="12" stroke-linejoin="round">{b.text}</text>}
-      <text {...at} y="100" fill={look.fill} stroke={look.thin ? 'none' : look.ink} stroke-width="11" stroke-linejoin="round" paint-order="stroke">{b.text}</text>
+      {rows.map((r, i) => {
+        const at = { x: r.xs.join(' '), rotate: r.rot?.join(' '), 'font-family': look.font, 'font-size': r.size, 'text-anchor': 'middle' as const };
+        return (
+          <g key={r.y} data-r={mark && !i ? 'foe-digit' : undefined}>
+            {look.thin
+              ? <text {...at} y={r.y + 105} fill="#000" opacity=".2">{r.text}</text>
+              : <text {...at} y={r.y + 107} fill={look.ink} stroke={look.ink} stroke-width="12" stroke-linejoin="round">{r.text}</text>}
+            <text {...at} y={r.y + 100} fill={look.fill} stroke={look.thin ? 'none' : look.ink} stroke-width="11" stroke-linejoin="round" paint-order="stroke">{r.text}</text>
+          </g>
+        );
+      }).reverse()}
     </>
   );
 }
@@ -172,14 +189,25 @@ function Legs({ look, half, k }: { look: Look; half: number; k: number }) {
 
 const TALL: Partial<Record<string, number>> = { witch: 66, topper: 50, fries: 48, antenna: 50, roof: 40, cowboy: 40, pirate: 42, propeller: 44, bell: 44, helm: 44, general: 48, hair: 36, warden: 38, spikes: 44, mohawk: 34, crest: 44, fedora: 42, steam: 30, level: 18, cloth: 0 };
 
-interface Shape { k: number; b: Body; top: number; legs: number; side: number }
-function measure(look: Look, text: string): Shape {
-  const b = layout(look, text);
+interface Shape { k: number; b: Body; tall: number; legs: number; side: number }
+function measure(look: Look, text: string, rows: number): Shape {
+  const b = layout(look, text, rows);
   const k = clamp(0.92, 0.6 + b.width * 0.00125, 2.2);
   const hat = look.hat ? TALL[look.hat] ?? 34 : 4;
-  return { k, b, top: k * (22 + hat), legs: legLength(look, k), side: look.arms === 'scales' || look.arms === 'shield' ? 54 * k : look.arms ? 38 * k : 10 };
+  const legs = legLength(look, k);
+  return { k, b, tall: k * (22 + hat) + 104 + (b.rows.length - 1) * STOREY + legs, legs, side: look.arms === 'scales' || look.arms === 'shield' ? 54 * k : look.arms ? 38 * k : 10 };
 }
-const scaleFor = (s: Shape, w: number, h: number): number => Math.min((w - 10) / (s.b.width + 2 * s.side), Math.max(0.36, (h - 8) / (s.top + 104 + s.legs)));
+const scaleFor = (s: Shape, w: number, h: number): number => Math.min((w - 10) / (s.b.width + 2 * s.side), Math.max(s.b.rows.length > 1 ? 0 : 0.36, (h - 8) / s.tall));
+/** A long number stands on its own shoulders, as soon as that makes it properly bigger. */
+function shapeFor(look: Look, text: string, w: number, h: number): Shape {
+  let best = measure(look, text, 1);
+  const groups = text.split(',').length;
+  for (let rows = 2; rows <= Math.min(groups > 4 ? 4 : 3, groups); rows++) {
+    const s = measure(look, text, rows);
+    if (scaleFor(s, w, h) > scaleFor(best, w, h) * 1.25) best = s;
+  }
+  return best;
+}
 
 export interface CreatureProps { id: string; n: number; max: number; w: number; h: number; mood?: Mood; worried?: boolean; rubbed?: boolean; still?: boolean; hidden?: boolean; mid?: boolean }
 
@@ -190,47 +218,60 @@ export function Creature({ id, n, max, w, h, mood = 'idle', worried = false, rub
   if (look.ring) return <Ring look={look} n={n} w={w} h={h} mood={mood} worried={worried} still={still} />;
   const x = id === 'x' && !rubbed && mood !== 'dead';
   const text = x ? 'x' : full(n);
-  const s = measure(look, text);
+  const s = shapeFor(look, text, w, h);
   // It may get bigger as its digits go, but only so much.
-  const most = scaleFor(measure(look, x ? 'x' : full(Math.max(max, n))), w, h) * 1.55;
+  const most = scaleFor(shapeFor(look, x ? 'x' : full(Math.max(max, n)), w, h), w, h) * 1.55;
   const scale = Math.min(scaleFor(s, w, h), most, 1.5) * (look.size ?? 1);
   const { k, b } = s;
-  const foot = mid ? h / 2 + ((s.top + 104 + s.legs) * scale) / 2 : h - 4;
-  const half = b.width / 2;
-  const hat = look.hat && HATS[look.hat](look.felt ?? look.fill, edge(look), b.width);
+  const { rows } = b;
+  const foot = mid ? h / 2 + (s.tall * scale) / 2 : h - 4;
+  // Legs go on the bottom row, arms on the middle one, and the head on top.
+  const half = rows.at(-1)!.width / 2;
+  const waist = rows[rows.length >> 1]!;
+  const head = rows[0]!;
+  const crown = Math.max(head.width, Math.min(b.width, 170));
+  const hat = look.hat && HATS[look.hat](look.felt ?? look.fill, edge(look), crown);
   const aside = look.hat ? ASIDE[look.hat] : undefined;
   const wide = look.hat === 'cloth' || look.hat === 'roof' || look.hat === 'bows';
+  // It opens in the middle: between two rows, or straight through the only one.
   const bite = mood === 'bite';
-  const mouth = Math.min(half * 0.94, 150);
+  const cut = Math.ceil(rows.length / 2);
+  const through = rows.length === 1;
+  const jaw = through ? 50 : rows[cut]!.y + 50 - STOREY / 2;
+  const upper = through ? rows : rows.slice(0, cut);
+  const lower = through || !bite ? rows : rows.slice(cut);
+  const mouth = Math.min(half * 0.94, upper.at(-1)!.width * 0.47, 150);
   const teeth = Math.max(3, Math.round(mouth / 15));
-  const zig = (dir: 1 | -1) => `M${-mouth} 50${Array.from({ length: teeth }, () => `l${mouth / teeth} ${dir * 17}l${mouth / teeth} ${dir * -17}`).join('')}z`;
+  const zig = (dir: 1 | -1) => `M${-mouth} ${jaw}${Array.from({ length: teeth }, () => `l${mouth / teeth} ${dir * 17}l${mouth / teeth} ${dir * -17}`).join('')}z`;
   return (
     <svg class={`creature is-${mood} ${look.ghost ? 'ghostly' : ''} ${still ? 'frozen' : ''}`} width={w} height={h} role="img" aria-label={hidden || x ? 'its number is hidden' : full(n)}>
       <g transform={`translate(${w / 2} ${foot})`}>
-        <g class="scale" style={{ transform: `scale(${scale})` }}>
+        <g class="scale" key={rows.length} style={{ transform: `scale(${scale})` }}>
           <ellipse class="shadow" rx={half * 0.86 + 12} ry={5 + 4 * k} fill="#000" opacity=".2" />
           <g class="mood">
             <g class={`motion m-${look.motion}`}>
               <g transform={`translate(0 ${-100 - s.legs})${look.skew ? ` skewX(${look.skew})` : ''}`}>
-                {bite && <rect class="mouth" x={-mouth - 3} y="28" width={mouth * 2 + 6} height="44" rx="12" fill="#5c0a14" />}
+                {bite && <rect class="mouth" x={-mouth - 3} y={jaw - 22} width={mouth * 2 + 6} height="44" rx="12" fill="#5c0a14" />}
                 <g class="jaw low">
                   <Legs look={look} half={half} k={k} />
-                  <Arms look={look} half={half} k={k} />
+                  <g transform={`translate(0 ${waist.y})`}><Arms look={look} half={waist.width / 2} k={k} /></g>
                   {bite && <clipPath id={low}><rect x={-half - 30} y="50" width={b.width + 60} height="100" /></clipPath>}
                   {bite && <path class="teeth" d={zig(-1)} fill="#fff" />}
-                  <g clip-path={bite ? `url(#${low})` : undefined} data-r={still ? undefined : 'foe-digit'}><Glyphs b={b} look={look} /></g>
+                  <g clip-path={bite && through ? `url(#${low})` : undefined}><Glyphs rows={lower} look={look} mark={!still} /></g>
                 </g>
                 <g class="jaw up">
                   {bite && (
                     <>
                       <clipPath id={top}><rect x={-half - 30} y="-60" width={b.width + 60} height="110.4" /></clipPath>
                       <path class="teeth" d={zig(1)} fill="#fff" />
-                      <g clip-path={`url(#${top})`}><Glyphs b={b} look={look} /></g>
+                      <g clip-path={through ? `url(#${top})` : undefined}><Glyphs rows={upper} look={look} /></g>
                     </>
                   )}
-                  {hat && wide && <g transform="translate(0 -2)">{hat}</g>}
-                  <g transform={`translate(0 ${look.hat === 'cloth' ? -14 * k : look.hat === 'roof' ? 14 : 4 - 5 * k}) scale(${k})`}><Face look={look} mood={mood} worried={worried} width={b.width} k={k} /></g>
-                  {hat && !wide && <g transform={`translate(${aside === undefined ? 0 : (aside - 0.5) * b.width} ${aside === undefined ? -21 * k : look.hat === 'steam' ? -26 * k : -4}) scale(${k})`}>{hat}</g>}
+                  <g transform={`translate(0 ${head.y})`}>
+                    {hat && wide && <g transform="translate(0 -2)">{hat}</g>}
+                    <g transform={`translate(0 ${look.hat === 'cloth' ? -14 * k : look.hat === 'roof' ? 14 : 4 - 5 * k}) scale(${k})`}><Face look={look} mood={mood} worried={worried} width={crown} k={k} /></g>
+                    {hat && !wide && <g transform={`translate(${aside === undefined ? 0 : (aside - 0.5) * head.width} ${aside === undefined ? -21 * k : look.hat === 'steam' ? -26 * k : -4}) scale(${k})`}>{hat}</g>}
+                  </g>
                 </g>
               </g>
             </g>
@@ -245,7 +286,10 @@ export function Creature({ id, n, max, w, h, mood = 'idle', worried = false, rub
 function Ring({ look, n, w, h, mood, worried, still }: { look: Look; n: number; w: number; h: number; mood: Mood; worried: boolean; still: boolean }) {
   const s = Math.min(w / 330, h / 268, 1.35);
   const text = full(n);
-  const size = Math.min(46, 330 / Math.max(3, text.length));
+  const sizeIn = (rows: string[]) => Math.min(46, 104 / rows.length, (rows.length > 1 ? 305 : 330) / Math.max(3, ...rows.map((t) => t.length)));
+  let rows = [text];
+  for (let i = 2; i <= 4; i++) if (sizeIn(stack(text, i)) > sizeIn(rows) * 1.15) rows = stack(text, i);
+  const size = sizeIn(rows);
   return (
     <svg class={`creature ring is-${mood} ${still ? 'frozen' : ''}`} width={w} height={h} role="img" aria-label={full(n)}>
       <g transform={`translate(${w / 2} ${h / 2 + 12 * s})`}>
@@ -254,7 +298,9 @@ function Ring({ look, n, w, h, mood, worried, still }: { look: Look; n: number; 
             <ellipse class="void" rx="146" ry="118" fill="#17161a" />
             <ellipse rx="128" ry="100" fill="#050507" stroke="#fffdf8" stroke-width="36" />
             <ellipse class="march" rx="128" ry="100" fill="none" stroke="#17161a" stroke-width="3" stroke-dasharray="3 16" />
-            <text data-r={still ? undefined : 'foe-digit'} y="25" text-anchor="middle" font-family="Jost" font-weight="800" font-size={size} fill="#fffdf8">{mood === 'dead' || (still && !n) ? '' : text}</text>
+            {mood === 'dead' || (still && !n) ? null : rows.map((t, i) => (
+              <text key={i} data-r={still || i ? undefined : 'foe-digit'} y={8 + size * 0.36 + (i - (rows.length - 1) / 2) * size} text-anchor="middle" font-family="Jost" font-weight="800" font-size={size} fill="#fffdf8">{t}</text>
+            ))}
             <g transform="translate(0 -96) scale(1.5)"><Face look={look} mood={mood} worried={worried} width={200} k={1} /></g>
           </g></g>
         </g>
@@ -296,7 +342,7 @@ export function Shopkeeper({ h, mood = 'idle' }: { h: number; mood?: Mood }) {
     <svg class={`shopkeeper is-${mood}`} height={h} width={h * 1.36} viewBox="-108 -52 212 156" aria-hidden="true">
       <g class="motion m-bob">
         <Arms look={look} half={b.width / 2} k={0.9} />
-        <Glyphs b={b} look={look} />
+        <Glyphs rows={b.rows} look={look} />
         <path d="M-58 83H58l5 25H-63z" fill="#f4f1e8" {...line} /><path d="M-18 91h36v17h-36z" fill="#ddd6c2" {...line} stroke-width="3" /><path d="M4 95l9-23 7 3-9 22z" fill="#e8432e" {...line} stroke-width="3" />
         <g transform="translate(0 -6) scale(.9)"><Face look={look} mood={mood} worried={false} width={b.width} k={1} /></g>
         <path d="M-44-22q44-30 88 0l15 13q-59-21-118 0z" fill="#2f9e5f" {...line} />
@@ -313,12 +359,12 @@ export function Cover() {
   const low: Look = { font: 'alfa-slab-one', fill: '#fff6e4', ink: '#1d1b1a', eyes: 'shifty', brow: 'flat', motion: 'bob' };
   const a = layout(top, '28');
   const b = layout(low, '74');
-  const [ax] = a.xs as [number, number];
+  const ax = a.rows[0]!.xs[0]!;
   return (
     <svg class="cover-art" viewBox="-150 -92 268 412" aria-hidden="true">
-      <g class="motion m-sway"><Glyphs b={a} look={top} /><g transform="translate(37 -4) scale(.98)"><Face look={top} mood="idle" worried={false} width={a.width} k={1} /></g></g>
+      <g class="motion m-sway"><Glyphs rows={a.rows} look={top} /><g transform="translate(37 -4) scale(.98)"><Face look={top} mood="idle" worried={false} width={a.width} k={1} /></g></g>
       <g transform="translate(0 122)">
-        <g class="motion m-bob"><Glyphs b={b} look={low} /><g transform="translate(-33 3) scale(.92)"><Face look={low} mood="idle" worried={false} width={b.width} k={1} /></g></g>
+        <g class="motion m-bob"><Glyphs rows={b.rows} look={low} /><g transform="translate(-33 3) scale(.92)"><Face look={low} mood="idle" worried={false} width={b.width} k={1} /></g></g>
         <path d="M-116 34v44M-138 56h44" stroke="#1d1b1a" stroke-width="17" stroke-linecap="round" />
       </g>
       <path d="M-142 241Q-20 235 112 240" fill="none" stroke="#1d1b1a" stroke-width="11" stroke-linecap="round" />

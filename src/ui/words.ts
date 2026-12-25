@@ -28,3 +28,16 @@ export const NO: Record<Refusal, string> = {
   spent: 'None left', last: 'Last one: press =', broken: 'Out of order', none: 'Nothing there', phase: 'Not now',
   poor: 'Not enough change', full: 'No room', where: 'Where?', sold: 'Sold out', boss: 'Not during a test', cant: 'Can’t do that',
 };
+
+/** Break a number at its commas into this many lines, the longer ones underneath. */
+export function stack(text: string, rows: number): string[] {
+  const groups = text.split(',');
+  const n = Math.min(rows, groups.length);
+  const out: string[] = [];
+  for (let i = 0, at = 0; i < n; i++) {
+    const take = Math.floor((groups.length + i) / n);
+    out.push(groups.slice(at, at + take).join(',') + (i < n - 1 ? ',' : ''));
+    at += take;
+  }
+  return out;
+}

@@ -6,7 +6,6 @@ import {
   ENEMIES, FAMOUS, OPS, PATTERN, PATTERNS, STICKERS, WORDS, digitAt, foe, patternValue, statsOf,
   type Action, type Beat, type Ev, type Outcome, type PatternId, type Refusal, type Run,
 } from '../engine/index.ts';
-import { FACE } from './fonts/faces.ts';
 import { confetti, dropDigit, float, move, quake, shards, shot, splat, spot } from './fx.ts';
 import { LOOKS } from './looks.ts';
 import { sound } from './sound.ts';
@@ -267,14 +266,18 @@ async function hit(e: Extract<Ev, { t: 'hit' }>): Promise<void> {
 
 /** Digits that have been knocked off fall on the floor. */
 function lose(from: number, to: number, enemy: string): void {
-  const gone = String(from).length - (to > 0 ? String(to).length : 0);
+  const plain = (n: number) => full(n).replaceAll(',', ''); // String() would turn the biggest ones into 1e+21
+  const text = plain(from);
+  const gone = text.length - (to > 0 ? plain(to).length : 0);
   if (gone <= 0) return;
   const s = spot('foe-digit');
   const look = LOOKS[enemy]!;
-  const size = Math.min(150, Math.max(24, (s.h * 0.86) / FACE[look.font].h));
+  // They come off the front, which is the top row when it is standing on its own shoulders.
+  const drawn = document.querySelector<SVGTextElement>('g[data-r=foe-digit] text, text[data-r=foe-digit]');
+  const row = drawn?.textContent?.replace(/\D/g, '').length || text.length;
+  const size = Math.min(170, Math.max(24, Number(drawn?.getAttribute('font-size') ?? 0) * (drawn?.getScreenCTM()?.d ?? 0) * 1.1));
   const floor = spot('calc').y - spot('calc').h / 2 - 8;
-  const text = String(from);
-  for (let i = 0; i < Math.min(gone, 12); i++) dropDigit({ ...s, x: s.x - s.w / 2 + ((i + 0.5) / text.length) * s.w }, text[i]!, look.font, look.fill, look.ink, size, floor);
+  for (let i = 0; i < Math.min(gone, 12); i++) dropDigit({ ...s, x: s.x - s.w / 2 + (((i % row) + 0.5) / row) * s.w }, text[i]!, look.font, look.fill, look.ink, size, floor);
   sound.clatter();
 }
 

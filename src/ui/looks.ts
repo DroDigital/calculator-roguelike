@@ -57,7 +57,7 @@ export const LOOKS: Record<string, Look> = {
   // 3 · mustard
   variable: { font: 'playfair-display', fill: '#fffdf6', ink: INK, eyes: 'shifty', hat: 'fedora', felt: '#5b3a8c', arms: 'hips', legs: 'shoes', shoe: '#5b3a8c', skew: -8, motion: 'sway' },
   imaginary: { font: 'londrina-shadow', fill: '#5b3a8c', ink: '#5b3a8c', thin: true, eyes: 'pair', arms: 'wave', ghost: true, motion: 'float' },
-  slope: { font: 'faster-one', fill: '#1b7f9c', ink: '#06303d', thin: true, eyes: 'big', arms: 'up', skew: 0, legs: 'many', shoe: '#ffffff', motion: 'jitter' },
+  slope: { font: 'faster-one', fill: '#1c1446', ink: '#1c1446', thin: true, eyes: 'big', arms: 'up', skew: 0, legs: 'many', shoe: '#ffffff', motion: 'jitter' },
   like: { font: 'gravitas-one', fill: '#9b6be0', ink: '#26104a', eyes: 'twins', arms: 'hips', legs: 'shoes', shoe: '#ffffff', motion: 'sway' },
   // 4 · pink
   outlier: { font: 'rye', fill: '#f2b56b', ink: '#3b1408', eyes: 'mask', hat: 'cowboy', felt: '#8a4b2a', arms: 'hips', legs: 'boots', motion: 'still' },
