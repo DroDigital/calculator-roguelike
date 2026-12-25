@@ -44,18 +44,25 @@ export function quake(power: number): void {
 let layer: HTMLElement | null = null;
 export const setLayer = (el: HTMLElement | null): void => { layer = el; };
 
+/** The nearest place to x where something this wide is all on the screen. */
+const inside = (x: number, width: number): number => Math.max(width / 2 + 6, Math.min(innerWidth - width / 2 - 6, x));
+/** How much to shrink something this wide so that it can be. Billions are wide. */
+const squeeze = (width: number): number => Math.min(1, (innerWidth - 24) / width);
+
 export function float(text: string, at: string | Spot, cls = '', dy = -46, ms = 900): void {
   if (!layer) return;
   const s = typeof at === 'string' ? spot(at) : at;
   const el = document.createElement('div');
   el.className = `float ${cls}`;
   el.textContent = text;
-  el.style.left = `${Math.max(44, Math.min(innerWidth - 44, s.x))}px`;
-  el.style.top = `${s.y}px`;
   layer.append(el);
+  const wide = el.offsetWidth * 1.12;
+  const k = squeeze(wide);
+  el.style.left = `${inside(s.x, wide * k)}px`;
+  el.style.top = `${s.y}px`;
   el.animate(
-    [{ translate: '-50% -30%', scale: 0.4, opacity: 0 }, { translate: `-50% calc(-50% + ${dy * 0.55}px)`, scale: 1.12, opacity: 1, offset: 0.18 },
-      { translate: `-50% calc(-50% + ${dy * 0.8}px)`, scale: 1, opacity: 1, offset: 0.7 }, { translate: `-50% calc(-50% + ${dy}px)`, scale: 0.9, opacity: 0 }],
+    [{ translate: '-50% -30%', scale: 0.4 * k, opacity: 0 }, { translate: `-50% calc(-50% + ${dy * 0.55}px)`, scale: 1.12 * k, opacity: 1, offset: 0.18 },
+      { translate: `-50% calc(-50% + ${dy * 0.8}px)`, scale: k, opacity: 1, offset: 0.7 }, { translate: `-50% calc(-50% + ${dy}px)`, scale: 0.9 * k, opacity: 0 }],
     { duration: ms, easing: 'ease-out' },
   ).finished.then(() => el.remove(), () => el.remove());
 }
@@ -70,10 +77,12 @@ export function shot(text: string, from: string, to: string, ms: number, cls = '
   el.textContent = text;
   layer.append(el);
   const mid = { x: a.x + (b.x - a.x) * 0.5 + 40 * Math.sign(a.x - b.x || 1), y: Math.min(a.y, b.y) + Math.abs(b.y - a.y) * 0.45 };
-  const at = (x: number, y: number) => `calc(${x}px - 50%) calc(${y}px - 50%)`;
+  const wide = el.offsetWidth * 1.15;
+  const k = squeeze(wide);
+  const at = (x: number, y: number) => `calc(${inside(x, wide * k)}px - 50%) calc(${y}px - 50%)`;
   el.animate(
-    [{ translate: at(a.x, a.y), scale: 0.5, rotate: '-8deg', opacity: 0.6 }, { translate: at(a.x, a.y - 14), scale: 1.15, rotate: '-4deg', opacity: 1, offset: 0.35 },
-      { translate: at(mid.x, mid.y), scale: 1, rotate: '5deg', offset: 0.7 }, { translate: at(b.x, b.y), scale: 0.72, rotate: '14deg', opacity: 1 }],
+    [{ translate: at(a.x, a.y), scale: 0.5 * k, rotate: '-8deg', opacity: 0.6 }, { translate: at(a.x, a.y - 14), scale: 1.15 * k, rotate: '-4deg', opacity: 1, offset: 0.35 },
+      { translate: at(mid.x, mid.y), scale: k, rotate: '5deg', offset: 0.7 }, { translate: at(b.x, b.y), scale: 0.72 * k, rotate: '14deg', opacity: 1 }],
     { duration: ms, easing: 'cubic-bezier(.5,0,.9,.6)' },
   ).finished.then(() => el.remove(), () => el.remove());
 }
