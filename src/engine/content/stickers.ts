@@ -134,8 +134,8 @@ const LIST: StickerDef[] = [
   { id: 'large', name: 'Large Print', rarity: 2, text: 'Numbers can be one digit longer.', stats: { width: 1 } },
   { id: 'spell', name: 'Spell Check', rarity: 2, text: 'A result within 1% of a word becomes the word.', bend: (v, _h, _s, limit) => { const w = nearestWord(v, v * 0.01); return w !== null && w < limit ? w : v; } },
   { id: 'holo', name: 'Hologram', rarity: 2, text: 'Your third calculation each turn lands twice.', score: (h) => { if (h.nth === 3) h.again(); } },
-  { id: 'attend', name: 'Perfect Attendance', rarity: 2, text: 'Every fight you win without an error adds ×0.2 mult. An error starts it again.', now: (s) => `Now ×${(1 + s.n * 0.2).toFixed(1)}.`,
-    start: 1, score: (h, s) => h.times(1 + s.n * 0.2), won: (x, s) => { if (!x.f.errors) s.n++; }, overflow: (_, s) => { s.n = 0; } },
+  { id: 'attend', name: 'Perfect Attendance', rarity: 2, text: 'Every fight you win without an error adds ×0.1 mult. An error starts it again.', now: (s) => `Now ×${(1 + s.n * 0.1).toFixed(1)}.`,
+    start: 1, score: (h, s) => h.times(1 + s.n * 0.1), won: (x, s) => { if (!x.f.errors) s.n++; }, overflow: (_, s) => { s.n = 0; } },
   { id: 'overtime', name: 'Overtime', rarity: 2, text: '+1 calculation every turn.', stats: { equals: 1 } },
 ];
 

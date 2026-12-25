@@ -136,7 +136,7 @@ export function power(run: Run, hands: number, tries = 40): number {
 }
 
 const NUDGE: Record<string, number> = {
-  apple: 0.12, cell: 0.2, surge: 0.28, piggy: 0.2, price: 0.06, scratch: 0.14, student: 0.1, lives: 0.3, foam: 0.1, attend: 0.25, growth: 0.25, extra: 0.1, receipts: 0.1, pipe: 0.05,
+  apple: 0.12, cell: 0.2, surge: 0.28, piggy: 0.2, price: 0.06, scratch: 0.14, student: 0.1, lives: 0.3, foam: 0.1, attend: 0.15, growth: 0.25, extra: 0.1, receipts: 0.1, pipe: 0.05,
 };
 
 /** The best way to put `g` into this run, and how much better it makes things. */

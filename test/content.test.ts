@@ -57,7 +57,7 @@ describe('stickers', () => {
     ['growth', '12×8=', (m) => m + 2],
     ['nuke', '12×8=', (m) => m * 2],
     ['third', '15×2===', (m) => m + 10],
-    ['attend', '12×8=', (m) => m * 1.2],
+    ['attend', '12×8=', (m) => m * 1.1],
   ];
   for (const [id, sum, want, pad = all] of cases) {
     it(`${STICKERS[id]!.name}: ${sum}`, () => {
