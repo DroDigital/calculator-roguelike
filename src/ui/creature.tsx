@@ -140,7 +140,7 @@ function Arms({ look, half, k }: { look: Look; half: number; k: number }) {
       default: return <g transform={at}><path d="M0-2q30 6 10 32H3" {...hose} />{glove(4, 30, line)}</g>;
     }
   };
-  const [l, r] = look.arms === 'wave' ? ['hips', 'wave'] : look.arms === 'shield' ? ['shield', 'hips'] : look.arms === 'bag' ? ['hips', 'bag'] : [look.arms, look.arms];
+  const [l, r] = look.arms === 'wave' ? ['hips', 'wave'] : look.arms === 'shield' ? ['shield', 'wave'] : look.arms === 'bag' ? ['hips', 'bag'] : [look.arms, look.arms];
   return <>{side(-1, l!)}{side(1, r!)}</>;
 }
 

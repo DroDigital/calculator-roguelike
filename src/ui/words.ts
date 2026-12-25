@@ -24,7 +24,7 @@ export const mult = (n: number): string => {
 
 /** What the display says when a key does nothing. */
 export const NO: Record<Refusal, string> = {
-  dark: 'That key is dark', long: 'No more digits', unary: 'Needs no second number', empty: 'Type a number first',
+  dark: 'That key is dark', long: 'Two digits at most', unary: 'Needs no second number', empty: 'Type a number first',
   spent: 'None left', last: 'Last one: press =', broken: 'Out of order', none: 'Nothing there', phase: 'Not now',
   poor: 'Not enough change', full: 'No room', where: 'Where?', sold: 'Sold out', boss: 'Not during a test', cant: 'Can’t do that',
 };

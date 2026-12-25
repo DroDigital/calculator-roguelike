@@ -99,6 +99,9 @@ export function refuse(why: Refusal): void {
   move('lcd', 'shake');
 }
 
+/** Let go of the last hit, so the display shows what is being typed. */
+function wipe(): void { lcd.value = null; led.value = null; }
+
 /** Do it, then show it. Returns why not, if it can't be done. */
 export function send(a: Action, quiet = false): Refusal | null {
   if (playing.value) hurry();
@@ -106,7 +109,8 @@ export function send(a: Action, quiet = false): Refusal | null {
   if (!done) return 'phase';
   const { why, ev, after } = done;
   if (why) { if (!quiet) refuse(why); return why; }
-  if (!ev.length && !playing.value) { shown.value = after; settle(after); tips(); return null; }
+  message.value = null;
+  if (!ev.length && !playing.value) { wipe(); shown.value = after; settle(after); tips(); return null; }
   if (ev.length) hushTip();
   queue.push(() => playback(ev, after));
   void pump();
@@ -129,8 +133,7 @@ async function playback(ev: Ev[], after: Run): Promise<void> {
   if (!fighting && after.phase === 'fight') {
     const r = structuredClone(after);
     r.fight!.lit = [];
-    lcd.value = null;
-    led.value = null;
+    wipe();
     tape.value = [];
     sheet.value = null;
     ask.value = null;
@@ -142,8 +145,9 @@ async function playback(ev: Ev[], after: Run): Promise<void> {
     await wait(360);
     mood.value = 'idle';
   }
+  if (!ev.length) wipe();
   for (const e of ev) await show(e, after);
-  if (after.phase !== 'fight') { lcd.value = null; led.value = null; mood.value = 'idle'; banner.value = null; }
+  if (after.phase !== 'fight') { wipe(); mood.value = 'idle'; banner.value = null; }
   shown.value = after;
   settle(after);
 }
@@ -337,8 +341,7 @@ async function show(e: Ev, after: Run): Promise<void> {
       break;
 
     case 'turn':
-      lcd.value = null;
-      led.value = null;
+      wipe();
       patch((s) => {
         const x = s.fight;
         const y = after.fight;
