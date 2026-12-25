@@ -1,0 +1,29 @@
+{
+  "name": "carry-the-one",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A calculator roguelike. Digits are ammo, operators are weapons, = is the trigger.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "sim": "node tools/sim.ts"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.12.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
